@@ -456,9 +456,12 @@ location.reload();
 ## 12. Estructura del proyecto
 
 ```text
-luan-juegos/
+Juegos/
 ├── index.html
 ├── README.md
+├── RECURSOS.md          Inventario de imágenes y sonidos
+├── CREDITS.md           Fuente y licencia de cada recurso externo
+├── .gitignore
 ├── css/
 │   ├── reset.css          Base y normalización
 │   ├── variables.css      Paleta, tipografías, medidas
@@ -467,7 +470,7 @@ luan-juegos/
 │   ├── cursor.css         Cursor gigante
 │   ├── games.css          Componentes de los juegos
 │   └── responsive.css     Tablets, móviles y pantallas bajas
-└── js/
+├── js/
     ├── store.js           Perfiles y progreso por perfil (única puerta a los datos)
     ├── storage.js         localStorage seguro con respaldo en memoria
     ├── state.js           Estado, ajustes y progreso
@@ -493,9 +496,25 @@ luan-juegos/
         ├── piano.js       Piano
         ├── drawing.js     Dibujo
         └── freeplay.js    Jugar libremente
+└── assets/              Opcional: hoy sólo tiene los _LEEME.md
+    ├── images/
+    │   ├── animals/       15 PNG   (opcional)
+    │   ├── objects/        4 PNG   (opcional)
+    │   ├── coloring/       8 PNG   (opcional)
+    │   └── decoration/     Fondo, og, favicon (opcional)
+    └── sounds/
+        └── animals/       16 MP3   (opcional)
 ```
 
-No hay carpeta `assets/` obligatoria: **todas las ilustraciones son SVG escritos dentro del código**. No se descarga nada. Si más adelante querés usar audios o imágenes propias, creá `assets/` y usá rutas relativas; la app seguirá funcionando desde `file://`.
+La carpeta `assets/` **existe y está lista, pero es opcional**: contiene sólo
+los `_LEEME.md` de cada subcarpeta. La app funciona igual con la carpeta
+vacía, porque **todas las ilustraciones son SVG escritos dentro del código**
+y el audio se sintetiza con Web Audio API. No se descarga nada.
+
+Si querés agregar imágenes o sonidos reales, la estructura y los nombres
+exactos de archivo están documentados en `assets/_LEEME.md` y en
+`RECURSOS.md`. Mientras un archivo falte, la app usa su versión vectorial:
+se pueden agregar de a uno sin romper nada.
 
 ### Esquema de datos
 
