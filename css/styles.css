@@ -1164,12 +1164,9 @@ body {
   height: 100%;
 }
 
-/* El área de arte reserva altura propia: la foto la llena entera.
-   Antes heredaba del SVG un tope de 250 px que la aplastaba. */
-.ej-option__art {
-  min-height: clamp(100px, 20vh, 260px);
-}
-
+/* El área de arte toma la altura que le deja la tarjeta (flex-grow).
+   Ojo: no ponerle un min-height propio, porque en pantallas chicas la
+   tarjeta mide menos y el recorte de overflow cortaría la foto. */
 .ej-option__art .ej-animal-img {
   position: absolute;
   inset: 0;

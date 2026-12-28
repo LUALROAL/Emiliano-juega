@@ -599,3 +599,24 @@
     width: min(100%, 30vh);
   }
 }
+
+/* ------------------------------------------- Fotos de animales en pantallas chicas
+   El contenedor se vuelve muy apaisado y object-fit:cover recorta al animal.
+   En esos casos preferimos verlo entero, aunque quede un poco más chico. */
+@media (max-height: 760px) {
+  .ej-option__art .ej-animal-img,
+  .ej-free-tile > .ej-animal-img {
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+/* En vertical de celular la tarjeta es alta y angosta: cover recorta los
+   costados. contain deja el animal completo. */
+@media (max-width: 560px) {
+  .ej-option__art .ej-animal-img,
+  .ej-free-tile > .ej-animal-img {
+    object-fit: contain;
+    object-position: center;
+  }
+}
