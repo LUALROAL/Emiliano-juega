@@ -1164,14 +1164,18 @@ body {
   height: 100%;
 }
 
-/* La foto llena el ancho de la opción con proporción cuadrada: el animal
-   se ve grande y el recorte lo hace object-fit. No se usa position:absolute
-   para que la tarjeta no pueda colapsar en pantallas bajas. */
+/* El área de arte reserva altura propia: la foto la llena entera.
+   Antes heredaba del SVG un tope de 250 px que la aplastaba. */
+.ej-option__art {
+  min-height: clamp(100px, 20vh, 260px);
+}
+
 .ej-option__art .ej-animal-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
-  max-height: clamp(80px, 23vh, 250px);
+  height: 100%;
+  max-height: none;
   object-fit: cover;
   border-radius: clamp(14px, 1.8vw, 30px);
 }
