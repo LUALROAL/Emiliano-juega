@@ -16,8 +16,13 @@
     { id: "cuadrado", name: "Cuadrado", article: "el", faceY: 60, faceScale: 1 },
     { id: "triangulo", name: "Triángulo", article: "el", faceY: 74, faceScale: 0.82 },
     { id: "rectangulo", name: "Rectángulo", article: "el", faceY: 62, faceScale: 0.92 },
+    { id: "rombo", name: "Rombo", article: "el", faceY: 62, faceScale: 0.9 },
+    { id: "pentagono", name: "Pentágono", article: "el", faceY: 66, faceScale: 0.9 },
+    { id: "ovalo", name: "Óvalo", article: "el", faceY: 60, faceScale: 0.85 },
     { id: "estrella", name: "Estrella", article: "la", faceY: 64, faceScale: 0.78 },
-    { id: "corazon", name: "Corazón", article: "el", faceY: 52, faceScale: 0.86 }
+    { id: "corazon", name: "Corazón", article: "el", faceY: 52, faceScale: 0.86 },
+    { id: "nube", name: "Nube", article: "la", faceY: 62, faceScale: 0.85 },
+    { id: "cruz", name: "Cruz", article: "la", faceY: 60, faceScale: 0.7 }
   ];
 
   var SHAPE_COLORS = [
@@ -110,13 +115,37 @@
     if (shapeId === "rectangulo") {
       return '<rect x="6" y="28" width="108" height="64" rx="14"' + stroke + "/>";
     }
+    if (shapeId === "rombo") {
+      return '<path d="M60 8 L112 60 L60 112 L8 60 Z"' + stroke + "/>";
+    }
+    if (shapeId === "pentagono") {
+      return '<path d="M60 10 L110 46 L91 104 L29 104 L10 46 Z"' + stroke + "/>";
+    }
+    if (shapeId === "ovalo") {
+      return '<ellipse cx="60" cy="60" rx="52" ry="38"' + stroke + "/>";
+    }
     if (shapeId === "estrella") {
       return '<path d="' + starPath(60, 61, 47, 19.5) + '"' + stroke + "/>";
     }
-    return (
-      '<path d="M60 104 C44 92 8 70 8 41 C8 23 22 10 38 10 C50 10 57 18 60 25 ' +
-      'C63 18 70 10 82 10 C98 10 112 23 112 41 C112 70 76 92 60 104 Z"' + stroke + "/>"
-    );
+    if (shapeId === "corazon") {
+      return (
+        '<path d="M60 104 C44 92 8 70 8 41 C8 23 22 10 38 10 C50 10 57 18 60 25 ' +
+        'C63 18 70 10 82 10 C98 10 112 23 112 41 C112 70 76 92 60 104 Z"' + stroke + "/>"
+      );
+    }
+    if (shapeId === "nube") {
+      return (
+        '<path d="M32 86 C16 86 8 76 8 66 C8 56 16 48 26 48 C26 34 38 24 52 24 ' +
+        'C64 24 74 32 78 43 C82 39 88 37 94 37 C106 37 114 46 114 58 ' +
+        'C114 74 103 86 88 86 Z"' + stroke + "/>"
+      );
+    }
+    if (shapeId === "cruz") {
+      return '<path d="M46 12 H74 V46 H108 V74 H74 V108 H46 V74 H12 V46 H46 Z"' + stroke + "/>";
+    }
+    // Respaldo: si algún id quedó sin dibujo, mostramos un círculo
+    // en vez de una figura equivocada (antes caía en el corazón).
+    return '<circle cx="60" cy="60" r="47"' + stroke + "/>";
   }
 
   function shapeSVG(shape, color) {
@@ -227,7 +256,10 @@
     root.appendChild(head);
 
     var grid = document.createElement("div");
-    grid.className = "ej-free-grid ej-free-grid--three";
+    // Con muchas figuras conviene 4 columnas: si no, quedan 4 filas apretadas.
+    grid.className =
+      "ej-free-grid " +
+      (SHAPES.length > 8 ? "ej-free-grid--four" : "ej-free-grid--three");
     grid.setAttribute("role", "group");
     grid.setAttribute("aria-label", "Figuras para explorar");
 

@@ -48,7 +48,7 @@ Cada tarjeta es un botón gigante con una ilustración. Al pasar el mouse crece,
 | **Colores** | Reconocer colores y elegir con el mouse |
 | **Animales** | Nombrar animales, asociar onomatopeyas y explorar la granja |
 | **Números** | Reconocer numerales, contar objetos y contar con el clic |
-| **Figuras** | Diferenciar círculo, cuadrado, triángulo, rectángulo, estrella y corazón |
+| **Figuras** | Diferenciar 11 formas: círculo, cuadrado, triángulo, rectángulo, rombo, pentágono, óvalo, estrella, corazón, nube y cruz |
 | **Grande y pequeño** | Comparar tamaños, posiciones y longitudes |
 | **Burbujas** | Precisión y coordinación mano-ojo |
 | **Globos** | Seguimiento visual y clic en movimiento |
@@ -96,6 +96,7 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 - **Presiona y cuenta**: cada clic suma uno y dice el número. Se puede reiniciar el conteo.
 
 **Figuras**
+- Once figuras: círculo, cuadrado, triángulo, rectángulo, rombo, pentágono, óvalo, estrella, corazón, nube y cruz.
 - En las primeras rondas todas las figuras tienen el mismo color, para mirar la forma y no el color.
 - **Encuentra la figura** y **juego libre**.
 - Al acertar, la figura gira suavemente.
