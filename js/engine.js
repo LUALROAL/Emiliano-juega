@@ -56,11 +56,21 @@
     },
 
     /** Devuelve true si el usuario prefiere menos movimiento. */
-    reducedMotion: function () {
+    /**
+     * Movimiento reducido por el sistema operativo o por "Reducir movimiento".
+     * NO mira "Animaciones": ese interruptor es de la mascota y los botones,
+     * no del confeti (que tiene su propio interruptor).
+     */
+    motionReduced: function () {
       var s = (EJ.State && EJ.State.settings) || {};
       if (s.reduceMotion) return true;
-      if (s.animationsEnabled === false) return true;
       return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    },
+
+    reducedMotion: function () {
+      var s = (EJ.State && EJ.State.settings) || {};
+      if (s.animationsEnabled === false) return true;
+      return Util.motionReduced();
     }
   };
 

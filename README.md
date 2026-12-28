@@ -181,6 +181,10 @@ Adentro hay cinco pestañas:
 - Botones extra grandes.
 - Desactivar partículas.
 - Desactivar todos los sonidos.
+- **Confeti**: qué interruptores lo apagan, en orden. `Desactivar partículas`
+  y `Reducir movimiento` (Accesibilidad) mandan siempre; después el ajuste
+  de confeti; y si el sistema operativo pide menos movimiento, también se
+  respeta. El interruptor **Animaciones** (mascota y botones) **no** lo apaga.
 - Repetir las instrucciones automáticamente (a los 8 segundos sin respuesta, y después cada vez más espaciado; en “El sonido” repite también el sonido).
 
 ### Progreso

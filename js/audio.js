@@ -291,7 +291,7 @@
     musicStep = 0;
     musicBus.gain.cancelScheduledValues(now());
     musicBus.gain.setValueAtTime(0.0001, now());
-    musicBus.gain.linearRampToValueAtTime(0.5, now() + 1.2);
+    musicBus.gain.linearRampToValueAtTime(1, now() + 1.2);
 
     musicTimer = window.setInterval(function () {
       if (!ctx || !settings().musicEnabled) return;
@@ -301,7 +301,7 @@
         freq: freq * octave,
         dur: 0.7,
         type: "sine",
-        gain: 0.05,
+        gain: 0.06,
         attack: 0.05,
         release: 0.8,
         bus: musicBus,
@@ -312,7 +312,7 @@
           freq: freq / 2,
           dur: 1.2,
           type: "triangle",
-          gain: 0.03,
+          gain: 0.04,
           attack: 0.15,
           release: 1.2,
           bus: musicBus

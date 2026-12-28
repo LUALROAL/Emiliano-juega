@@ -18,6 +18,18 @@
     return (EJ.State && EJ.State.settings) || {};
   }
 
+  /**
+   * Movimiento reducido por el sistema o por Accesibilidad. A propósito
+   * NO consulta "Animaciones": el confeti tiene su propio interruptor, y
+   * que uno apague al otro en silencio era el bug.
+   */
+  function motionReduced() {
+    var util = EJ.Util || {};
+    if (typeof util.motionReduced === "function") return util.motionReduced();
+    if (typeof util.reducedMotion === "function") return util.reducedMotion();
+    return false;
+  }
+
   function progress() {
     return (EJ.State && EJ.State.progress) || {};
   }
@@ -57,7 +69,7 @@
 
   function sparklePoint(x, y, count) {
     var s = settings();
-    if (EJ.Util.reducedMotion() || s.disableParticles || !fxLayer) return;
+    if (motionReduced() || s.disableParticles || !fxLayer) return;
     var total = count || 7;
     for (var i = 0; i < total; i += 1) {
       var star = document.createElement("span");
@@ -89,7 +101,7 @@
   function confetti(amount) {
     var s = settings();
     if (!fxLayer) return;
-    if (!s.confettiEnabled || EJ.Util.reducedMotion() || s.disableParticles) return;
+    if (!s.confettiEnabled || motionReduced() || s.disableParticles) return;
 
     var existing = fxLayer.querySelectorAll(".ej-confetti-piece").length;
     var max = 110;
@@ -175,7 +187,7 @@
     if (opts.element) sparkleAt(opts.element, 9);
 
     var s = settings();
-    if (!opts.silent && s.confettiEnabled && !EJ.Util.reducedMotion() && !s.disableParticles) {
+    if (!opts.silent && s.confettiEnabled && !motionReduced() && !s.disableParticles) {
       if (total % 3 === 0) confetti(22);
     }
 
