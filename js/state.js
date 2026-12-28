@@ -35,7 +35,11 @@
     bigButtons: false,
     disableParticles: false,
     disableSounds: false,
-    autoRepeat: false
+    autoRepeat: true,
+
+    /* Versión del formato de ajustes. Sirve para migrar preferencias
+       viejas una sola vez. Ver State.load(). */
+    settingsVersion: 2
   };
 
   var DEFAULT_PROGRESS = {
@@ -86,6 +90,17 @@
     load: function () {
       var storedSettings = EJ.Storage.get(EJ.Storage.KEYS.settings, {});
       this.settings = mergeDeep(DEFAULT_SETTINGS, storedSettings || {});
+
+      // Migración de ajustes: las instalaciones anteriores a la versión 2
+      // guardaron autoRepeat apagado. Lo activamos una sola vez y marcamos
+      // la versión, así si el adulto lo apaga después no se vuelve a encender.
+      if (
+        storedSettings &&
+        storedSettings.settingsVersion !== DEFAULT_SETTINGS.settingsVersion
+      ) {
+        this.settings.autoRepeat = true;
+        this.saveSettings();
+      }
 
       // Perfiles: acá se migra una sola vez. El nombre del niño pasa a
       // vivir en el perfil activo y settings.childName queda como espejo,

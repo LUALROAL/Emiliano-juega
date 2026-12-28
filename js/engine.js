@@ -228,19 +228,45 @@
       else EJ.Speech.say(text);
     }
 
-    function scheduleAutoRepeat() {
+    /**
+     * Sonido real de la ronda (adivinar el animal). Se usa al empezar la
+     * ronda y también cuando el nene toca "Repetir".
+     * Si el mp3 falta, la voz dice la onomatopeya (round.soundText).
+     */
+    function playRoundSound(delay) {
+      var round = state.current;
+      if (!round || !round.soundToPlay) return;
+      if (!EJ.Assets || typeof EJ.Assets.playSound !== "function") return;
+
+      var fire = function () {
+        if (state.destroyed || state.paused) return;
+        EJ.Assets.playSound("animals", round.soundToPlay, function () {
+          if (round.soundText) EJ.Speech.say(round.soundText);
+        });
+      };
+
+      if (typeof delay === "number" && delay > 0) setTimer(fire, delay);
+      else fire();
+    }
+
+    /* Cada cuánto se repite la pregunta si el nene no responde. */
+    var AUTO_REPEAT_MS = 5000;
+
+    function scheduleAutoRepeat(delay) {
       if (state.autoRepeatTimer) window.clearTimeout(state.autoRepeatTimer);
       state.autoRepeatTimer = null;
       if (!settings().autoRepeat || state.locked) return;
       state.autoRepeatTimer = window.setTimeout(function () {
         if (state.destroyed || state.paused || state.locked) return;
         if (EJ.Speech.isSpeaking()) {
-          scheduleAutoRepeat();
+          // No cortamos una frase a la mitad: reintentamos en seguida,
+          // así la repetición entra apenas termina la voz.
+          scheduleAutoRepeat(1200);
           return;
         }
-        EJ.Speech.say(currentPromptText());
+        repeat();
         scheduleAutoRepeat();
-      }, 9000);
+      }, typeof delay === "number" ? delay : AUTO_REPEAT_MS);
     }
 
     function buildButtons(round) {
@@ -350,18 +376,7 @@
 
       // Enganche opcional: sonido real de la ronda (adiviná el animal).
       // Va después de la pregunta, para que la voz y el audio no se pisen.
-      if (
-        round.soundToPlay &&
-        EJ.Assets &&
-        typeof EJ.Assets.playSound === "function"
-      ) {
-        setTimer(function () {
-          if (state.destroyed) return;
-          EJ.Assets.playSound("animals", round.soundToPlay, function () {
-            if (round.soundText) EJ.Speech.say(round.soundText);
-          });
-        }, 760);
-      }
+      playRoundSound(760);
     }
 
     function showHint(announce) {
@@ -507,7 +522,10 @@
 
     function repeat() {
       if (!state.current) return;
+      // En el modo "El sonido" la pregunta ES el sonido del animal:
+      // repetir tiene que volver a reproducirlo, no sólo hablar.
       speakQuestion();
+      playRoundSound(0);
     }
 
     var instance = {

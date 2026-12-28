@@ -666,7 +666,7 @@
       ]),
       panel("Audio", [
         toggle("disableSounds", "Desactivar todos los sonidos", "Silencia efectos, música y narración"),
-        toggle("autoRepeat", "Repetir instrucciones automáticamente", "Vuelve a leer la pregunta si el niño no responde")
+        toggle("autoRepeat", "Repetir instrucciones automáticamente", "Repite la pregunta cada 5 segundos si el niño no responde. En «El sonido» vuelve a sonar el animal.")
       ]),
       panel("Teclado y lectores de pantalla", [
         make(

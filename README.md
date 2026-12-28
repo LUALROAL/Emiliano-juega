@@ -60,7 +60,7 @@ Cada tarjeta es un botón gigante con una ilustración. Al pasar el mouse crece,
 Cada juego tiene, arriba:
 
 - **Inicio** (casita): vuelve al menú.
-- **Repetir**: vuelve a decir la instrucción.
+- **Repetir**: vuelve a decir la instrucción y, en “El sonido”, a reproducir el sonido del animal.
 - **Sonido**: silencia o activa el audio (voz, efectos y música). Es un atajo del mute general: si en **Accesibilidad** está activado "Desactivar todos los sonidos", el parlantito queda en silencio y lo avisa.
 - **Pantalla completa**.
 - **Estrellas**: las ganadas hasta ahora.
@@ -180,7 +180,7 @@ Adentro hay cinco pestañas:
 - Botones extra grandes.
 - Desactivar partículas.
 - Desactivar todos los sonidos.
-- Repetir las instrucciones automáticamente.
+- Repetir las instrucciones automáticamente (cada 5 segundos sin respuesta; en “El sonido” repite también el sonido).
 
 ### Progreso
 - Estrellas ganadas.
@@ -431,7 +431,8 @@ La narración está en `js/speech.js` y usa `window.speechSynthesis`.
 - Velocidad lenta (`rate = 0.86`), tono alegre (`pitch = 1.22`), volumen configurable.
 - Las voces se cargan de forma asíncrona (`voiceschanged`) y se reintenta la carga varias veces.
 - Cada instrucción cancela la anterior: no se acumulan voces.
-- El botón **Repetir** vuelve a decir la última instrucción.
+- El botón **Repetir** vuelve a decir la última instrucción y, en “El sonido”, vuelve a reproducir el mp3.
+- Sin respuesta durante 5 segundos, la pregunta se repite sola (si el ajuste está activo).
 - Si el navegador no soporta voz, todo sigue funcionando con texto, burbujas e íconos.
 
 Para forzar otro idioma o velocidad, editá `PREFERRED` o los valores de `utterance.rate` / `utterance.pitch` en `speak()`.
