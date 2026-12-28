@@ -596,6 +596,7 @@ Todo vive en `localStorage`, en tres claves con nombre versionado:
 **Números**
 - El conteo coincide con la cantidad de objetos.
 - Siempre hay una única respuesta correcta y las opciones van de 0 a 10.
+- Los números equivocados se eligen **entre los más cercanos al correcto** (nunca a más de 3 de distancia): distinguir el 6 del 8 enseña más que distinguirlo del 0, y evita pares confusos como “0” y “10”.
 - En «Contemos juntos» nunca se piden cero objetos, pero 0 sí aparece como opción.
 
 **Narración**

@@ -173,21 +173,47 @@
     );
   }
 
-  /* ------------------------------------------------------------- Rondas */
-
-  function buildFindRound() {
-    var range = numberRange();
-    var span = range.max - range.min + 1;
-    var wanted = Math.min(Math.max(2, EJ.State.optionsFor(2, 4)), span);
-    var target = Util.randInt(range.min, range.max);
-    var targetWord = wordOf(target);
-
+  /**
+   * Candidatos para las opciones: los números MÁS CERCANOS al objetivo.
+   * Discriminar el 6 del 8 ejercita más que el 6 del 0, y evita pares
+   * visualmente confusos como "0" y "10" para un nene que recién empieza.
+   * Cuantas más opciones pide la dificultad, más se abre la ventana,
+   * pero nunca más de ±3.
+   */
+  function nearbyPool(range, target, wanted) {
+    var need = Math.max(0, wanted - 1);
     var pool = [];
     for (var value = range.min; value <= range.max; value += 1) {
       if (value !== target) pool.push(value);
     }
+    pool.sort(function (a, b) {
+      var da = Math.abs(a - target);
+      var db = Math.abs(b - target);
+      if (da !== db) return da - db;
+      return a - b; // desempate estable: primero el menor
+    });
 
-    var chosen = [target].concat(Util.sample(pool, wanted - 1));
+    var limit = Math.max(2, Math.ceil(wanted / 2) + 1);
+    var near = pool.filter(function (value) {
+      return Math.abs(value - target) <= limit;
+    });
+
+    // Cerca de los extremos (0 o 10) hay pocos vecinos: completamos
+    // con los más próximos que haya, sin salirnos del rango.
+    if (near.length < need) near = pool.slice(0, Math.max(need, near.length));
+    return near;
+  }
+
+  /* ------------------------------------------------------------- Rondas */
+
+  function buildFindRound() {
+    var range = numberRange();
+    var wanted = Math.min(Math.max(2, EJ.State.optionsFor(2, 4)), range.max - range.min + 1);
+    var target = Util.randInt(range.min, range.max);
+    var targetWord = wordOf(target);
+
+    var nearby = nearbyPool(range, target, wanted);
+    var chosen = [target].concat(Util.sample(nearby, wanted - 1));
     var prompt = Util.pick([
       "Busca el número " + targetWord,
       "¿Dónde está el número " + targetWord + "?",
@@ -219,21 +245,13 @@
 
   function buildCountRound() {
     var range = numberRange();
-    var span = range.max - range.min + 1;
-    var wanted = Math.min(Math.max(2, EJ.State.optionsFor(2, 4)), span);
+    var wanted = Math.min(Math.max(2, EJ.State.optionsFor(2, 4)), range.max - range.min + 1);
     var count = Util.randInt(1, range.max); // nunca 0 objetos que contar
     var kind = Util.pick(COUNT_KINDS);
     var thing = count === 1 ? kind.one : kind.many;
 
-    var pool = [];
-    for (var value = range.min; value <= range.max; value += 1) {
-      if (value !== count) pool.push(value);
-    }
-    pool.sort(function (a, b) {
-      return Math.abs(a - count) - Math.abs(b - count);
-    });
-    var nearby = pool.slice(0, Math.max(wanted * 2, 3));
-    var chosen = [count].concat(Util.sample(nearby, Math.min(wanted - 1, nearby.length)));
+    var nearby = nearbyPool(range, count, wanted);
+    var chosen = [count].concat(Util.sample(nearby, wanted - 1));
 
     var visual = "";
     for (var item = 0; item < count; item += 1) {
