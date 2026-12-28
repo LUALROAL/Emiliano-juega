@@ -127,6 +127,7 @@
       current: null,
       timers: [],
       autoRepeatTimer: null,
+      autoRepeatCount: 0,
       speechTimer: null,
       speechWait: 0,
       buttons: []
@@ -249,24 +250,37 @@
       else fire();
     }
 
-    /* Cada cuánto se repite la pregunta si el nene no responde. */
-    var AUTO_REPEAT_MS = 5000;
+    /* Repetición automática: empieza a los 8 segundos y después se
+       espacia sola (8 → 16 → 30 → 30…). Así insiste cuando el nene se
+       perdió, pero no le taladra la cabeza si se fue a jugar a otra cosa. */
+    var AUTO_REPEAT_MS = 8000;
+    var AUTO_REPEAT_MAX_MS = 30000;
+    var AUTO_REPEAT_RETRY_MS = 1200;
+
+    function autoRepeatDelay() {
+      var step = Math.min(state.autoRepeatCount, 3);
+      return Math.min(AUTO_REPEAT_MS * Math.pow(2, step), AUTO_REPEAT_MAX_MS);
+    }
 
     function scheduleAutoRepeat(delay) {
       if (state.autoRepeatTimer) window.clearTimeout(state.autoRepeatTimer);
       state.autoRepeatTimer = null;
       if (!settings().autoRepeat || state.locked) return;
+
+      var wait = typeof delay === "number" ? delay : autoRepeatDelay();
+
       state.autoRepeatTimer = window.setTimeout(function () {
         if (state.destroyed || state.paused || state.locked) return;
         if (EJ.Speech.isSpeaking()) {
           // No cortamos una frase a la mitad: reintentamos en seguida,
           // así la repetición entra apenas termina la voz.
-          scheduleAutoRepeat(1200);
+          scheduleAutoRepeat(AUTO_REPEAT_RETRY_MS);
           return;
         }
+        state.autoRepeatCount += 1;
         repeat();
         scheduleAutoRepeat();
-      }, typeof delay === "number" ? delay : AUTO_REPEAT_MS);
+      }, wait);
     }
 
     function buildButtons(round) {
@@ -337,6 +351,7 @@
       }
 
       state.current = round;
+      state.autoRepeatCount = 0;
       state.lastKey = round.key || round.prompt;
       promptEl.textContent = round.prompt || "";
 
@@ -516,6 +531,8 @@
 
     function handleAnswer(button, opt) {
       if (state.destroyed || state.paused || state.locked) return;
+      // El nene interactuó: la próxima repetición vuelve a empezar en 8 s.
+      state.autoRepeatCount = 0;
       if (opt.correct) handleCorrect(opt, button);
       else handleWrong(opt, button);
     }

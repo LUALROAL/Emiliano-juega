@@ -180,7 +180,7 @@ Adentro hay cinco pestañas:
 - Botones extra grandes.
 - Desactivar partículas.
 - Desactivar todos los sonidos.
-- Repetir las instrucciones automáticamente (cada 5 segundos sin respuesta; en “El sonido” repite también el sonido).
+- Repetir las instrucciones automáticamente (a los 8 segundos sin respuesta, y después cada vez más espaciado; en “El sonido” repite también el sonido).
 
 ### Progreso
 - Estrellas ganadas.
@@ -432,7 +432,7 @@ La narración está en `js/speech.js` y usa `window.speechSynthesis`.
 - Las voces se cargan de forma asíncrona (`voiceschanged`) y se reintenta la carga varias veces.
 - Cada instrucción cancela la anterior: no se acumulan voces.
 - El botón **Repetir** vuelve a decir la última instrucción y, en “El sonido”, vuelve a reproducir el mp3.
-- Sin respuesta durante 5 segundos, la pregunta se repite sola (si el ajuste está activo).
+- Sin respuesta, la pregunta se repite sola a los 8 segundos, después a los 16 y después cada 30 (si el ajuste está activo). Cada respuesta reinicia la cuenta.
 - Si el navegador no soporta voz, todo sigue funcionando con texto, burbujas e íconos.
 
 Para forzar otro idioma o velocidad, editá `PREFERRED` o los valores de `utterance.rate` / `utterance.pitch` en `speak()`.
