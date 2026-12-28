@@ -113,7 +113,8 @@
 
   /**
    * Motivo real por el que un sonido no va a sonar, o null si está todo bien.
-   * El orden manda: Accesibilidad > mute general > interruptor del efecto.
+   * El orden manda: Accesibilidad > mute general > interruptor del efecto
+   * > volumen en cero.
    * kind: "voice" | "sfx".
    */
   function audioBlockReason(kind) {
@@ -122,6 +123,8 @@
     if (cfg.masterMuted) return "El sonido general está silenciado.";
     if (kind === "sfx" && !cfg.sfxEnabled) return "Los efectos de sonido están desactivados.";
     if (kind === "voice" && !cfg.voiceEnabled) return "La narración por voz está desactivada.";
+    if (kind === "sfx" && Number(cfg.sfxVolume) <= 0) return "El volumen de efectos está en 0%.";
+    if (kind === "voice" && Number(cfg.voiceVolume) <= 0) return "El volumen de la narración está en 0%.";
     return null; // todo en orden
   }
 
