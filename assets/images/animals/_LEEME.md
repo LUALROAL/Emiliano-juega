@@ -1,40 +1,41 @@
 # `assets/images/animals/` — Ilustraciones de animales
 
-**Qué va acá:** 15 archivos PNG, uno por animal.
+**Qué va acá:** las fotos de los animales, en JPG.
 **Nombre del archivo = `id` del código.**
 
 ## Formatos
 
 | Propiedad | Valor |
 | --- | --- |
-| Formato | PNG-24 con transparencia (o WebP) |
-| Tamaño | 512 × 512 |
-| Fondo | Transparente, sin sombra propia |
-| Peso | Menos de 80 KB por archivo |
+| Formato | JPG de fondo blanco (o PNG-24 con transparencia) |
+| Tamaño | 600 × 600 |
+| Fondo | Blanco, sin sombra propia |
+| Peso | Menos de 120 KB por archivo |
+| Calidad | 85 |
 | Estilo | Trazo oscuro, relleno plano, sin degradados |
 
-## Los 15 archivos
+> **Ya están puestas y optimizadas:** las 16 fotos pesan 0,82 MB en total.
+
+## Los archivos
 
 | Archivo | Animal |
 | --- | --- |
-| `perro.png` | Perro |
-| `gato.png` | Gato |
-| `vaca.png` | Vaca |
-| `cerdo.png` | Cerdo |
-| `pato.png` | Pato |
-| `caballo.png` | Caballo |
-| `gallina.png` | Gallina |
-| `oveja.png` | Oveja |
-| `elefante.png` | Elefante |
-| `leon.png` | León |
-| `tigre.png` | Tigre |
-| `jirafa.png` | Jirafa |
-| `mono.png` | Mono |
-| `conejo.png` | Conejo |
-| `oso.png` | Oso |
-
-> `rana.png` no va acá: la rana sólo aparece en "Jugar libremente".
-> Si querés su imagen, va en `assets/images/decoration/`.
+| `perro.jpg` | Perro |
+| `gato.jpg` | Gato |
+| `vaca.jpg` | Vaca |
+| `cerdo.jpg` | Cerdo |
+| `pato.jpg` | Pato |
+| `caballo.jpg` | Caballo |
+| `gallina.jpg` | Gallina |
+| `oveja.jpg` | Oveja |
+| `elefante.jpg` | Elefante |
+| `leon.jpg` | León |
+| `tigre.jpg` | Tigre |
+| `buho.jpg` | Búho |
+| `mono.jpg` | Mono |
+| `conejo.jpg` | Conejo |
+| `oso.jpg` | Oso |
+| `rana.jpg` | Rana (sólo la usa "Jugar libremente") |
 
 ## Advertencia de estilo
 
@@ -42,7 +43,7 @@ Si generás o descargás de fuentes distintas, **cada animal va a parecer
 dibujado por otra persona**. Un nene de 2 años no lo verbaliza, pero lo
 siente: el juego deja de verse coherente.
 
-Elegí **una sola fuente** para los 15, o generá los 15 con el mismo estilo
+Elegí **una sola fuente** para todas, o generá todas con el mismo estilo
 y el mismo prompt base.
 
 ## Importante

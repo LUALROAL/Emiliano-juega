@@ -17,6 +17,8 @@
 
 ## Los 16 archivos
 
+> **Ya están puestos:** los 16 MP3 están en esta carpeta y suenan en la app.
+
 | Archivo | Animal | Qué tiene que sonar |
 | --- | --- | --- |
 | `perro.mp3` | Perro | Ladrido corto, no agresivo |
@@ -30,7 +32,7 @@
 | `elefante.mp3` | Elefante | Barrito |
 | `leon.mp3` | León | Rugido lejano y **suave** |
 | `tigre.mp3` | Tigre | Rugido **suave** |
-| `jirafa.mp3` | Jirafa | Resoplido suave (casi muda) |
+| `buho.mp3` | Búho | Uu uu (ululato suave) |
 | `mono.mp3` | Mono | Chillido corto |
 | `conejo.mp3` | Conejo | Resoplido (casi muda) |
 | `oso.mp3` | Oso | Gruñido grave pero **suave** |
