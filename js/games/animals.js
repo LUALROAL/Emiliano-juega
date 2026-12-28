@@ -279,31 +279,21 @@
     ]);
   }
 
-  function giraffeArt() {
+  function owlArt() {
     return frame([
       shadow(),
-      '<ellipse cx="50" cy="94" rx="5" ry="4" fill="#E8962E" stroke="' + INK + '" stroke-width="3"/>',
-      '<ellipse cx="70" cy="94" rx="5" ry="4" fill="#E8962E" stroke="' + INK + '" stroke-width="3"/>',
-      '<ellipse cx="60" cy="84" rx="23" ry="11" fill="#FFD97D" stroke="' + INK + '" stroke-width="4"/>',
-      '<path d="M50 40h20v38c0 6-20 6-20 0z" fill="#FFD97D" stroke="' + INK + '" stroke-width="4"/>',
-      '<path d="M70 22c5 10 6 22 4 32" fill="none" stroke="#E8962E" stroke-width="5" stroke-linecap="round"/>',
-      '<ellipse cx="57" cy="53" rx="4.5" ry="5.5" fill="#D98B2B" opacity="0.85"/>',
-      '<ellipse cx="65" cy="63" rx="4.5" ry="5.5" fill="#D98B2B" opacity="0.85"/>',
-      '<ellipse cx="57" cy="70" rx="4" ry="5" fill="#D98B2B" opacity="0.85"/>',
-      '<ellipse cx="64" cy="78" rx="4" ry="5" fill="#D98B2B" opacity="0.85"/>',
-      '<path d="M52 22v-9M68 22v-9" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
-      '<circle cx="52" cy="9" r="5" fill="#E8962E" stroke="' + INK + '" stroke-width="3.4"/>',
-      '<circle cx="68" cy="9" r="5" fill="#E8962E" stroke="' + INK + '" stroke-width="3.4"/>',
-      '<ellipse cx="41" cy="28" rx="7.5" ry="4.5" fill="#FFD97D" stroke="' + INK + '" stroke-width="3.6" transform="rotate(-20 41 28)"/>',
-      '<ellipse cx="79" cy="28" rx="7.5" ry="4.5" fill="#FFD97D" stroke="' + INK + '" stroke-width="3.6" transform="rotate(20 79 28)"/>',
-      '<ellipse cx="60" cy="34" rx="18" ry="15" fill="#FFD97D" stroke="' + INK + '" stroke-width="4.5"/>',
-      '<ellipse cx="50" cy="30" rx="4" ry="5" fill="#D98B2B" opacity="0.8"/>',
-      '<ellipse cx="70" cy="28" rx="3.4" ry="4" fill="#D98B2B" opacity="0.8"/>',
-      '<ellipse cx="60" cy="43" rx="11" ry="8" fill="#FFEFC9" stroke="' + INK + '" stroke-width="3.2"/>',
-      '<circle cx="56" cy="42" r="1.8" fill="' + INK + '"/>',
-      '<circle cx="64" cy="42" r="1.8" fill="' + INK + '"/>',
-      eyes(52, 68, 33, 5.4, 6.4),
-      cheeks(44, 76, 40)
+      '<ellipse cx="28" cy="64" rx="12" ry="20" fill="#8E7CC3" stroke="' + INK + '" stroke-width="4" transform="rotate(-12 28 64)"/>',
+      '<ellipse cx="92" cy="64" rx="12" ry="20" fill="#8E7CC3" stroke="' + INK + '" stroke-width="4" transform="rotate(12 92 64)"/>',
+      '<ellipse cx="60" cy="64" rx="29" ry="25" fill="#A98FE0" stroke="' + INK + '" stroke-width="4.5"/>',
+      '<ellipse cx="60" cy="72" rx="17" ry="15" fill="#E6DEFF" stroke="' + INK + '" stroke-width="3.2"/>',
+      '<path d="M54 68l6 4 6-4M54 75l6 4 6-4M54 82l6 4 6-4" fill="none" stroke="#B9A6E8" stroke-width="2.6" stroke-linecap="round"/>',
+      '<path d="M40 28 33 5 55 21Z" fill="#A98FE0" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>',
+      '<path d="M80 28 87 5 65 21Z" fill="#A98FE0" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>',
+      '<ellipse cx="60" cy="40" rx="30" ry="26" fill="#C7B6F2" stroke="' + INK + '" stroke-width="4.5"/>',
+      eyes(48, 72, 38, 9.4, 10.4),
+      '<path d="M56 46h8c-1 5-2 8-4 11-2-3-3-6-4-11z" fill="#F5A93B" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>',
+      '<path d="M54 88v4M49 92h10M66 88v4M61 92h10" stroke="#F5A93B" stroke-width="4" stroke-linecap="round"/>',
+      cheeks(39, 81, 54)
     ]);
   }
 
@@ -379,7 +369,7 @@
     { id: "elefante", name: "Elefante", article: "el", sound: "prrr", bg: "#DCEBFF", art: elephantArt },
     { id: "leon", name: "León", article: "el", sound: "grrr", bg: "#FFEFC2", art: lionArt },
     { id: "tigre", name: "Tigre", article: "el", sound: "grrr", bg: "#FFE3C7", art: tigerArt },
-    { id: "jirafa", name: "Jirafa", article: "la", sound: "hum", bg: "#FFF5D1", art: giraffeArt },
+    { id: "buho", name: "Búho", article: "el", sound: "uu uu", bg: "#EDE7F6", art: owlArt },
     { id: "mono", name: "Mono", article: "el", sound: "u-u-á", bg: "#F0E2D0", art: monkeyArt },
     { id: "conejo", name: "Conejo", article: "el", sound: "sigue saltando", bg: "#F1E8FF", art: rabbitArt },
     { id: "oso", name: "Oso", article: "el", sound: "grrr suave", bg: "#EADFD5", art: bearArt }
@@ -387,9 +377,21 @@
 
   var artCache = {};
 
-  function artOf(animal) {
+  /** El dibujo vectorial puro (respaldo y caché). */
+  function artOfSvg(animal) {
     if (!artCache[animal.id]) artCache[animal.id] = animal.art();
     return artCache[animal.id];
+  }
+
+  /**
+   * Arte de la tarjeta: foto real si existe, SVG si el archivo falta.
+   * El SVG siempre viaja como respaldo, así el juego nunca queda vacío.
+   */
+  function artOf(animal) {
+    if (EJ.Assets && EJ.Assets.imageTag) {
+      return EJ.Assets.imageTag("animals", animal.id, artOfSvg(animal));
+    }
+    return artOfSvg(animal);
   }
 
   /**
@@ -528,6 +530,7 @@
         correct: animal.id === target.id,
         bg: animal.bg,
         art: artOf(animal),
+        sound: animal.id,
         named: withNames
       };
     });
@@ -574,7 +577,11 @@
     return {
       key: target.id,
       prompt: "¿Quién hace «" + sound + "»?",
-      speak: shout + ". ¿Quién hace " + sound + "?",
+      // La onomatopeya ya no hace falta: suena el animal de verdad.
+      speak: "¿Quién hace este sonido?",
+      // Respaldo sólo para la voz: si el mp3 no existe, se narra el sonido.
+      soundText: shout + ". ¿Quién hace " + sound + "?",
+      soundToPlay: target.id,
       sub: "Escucha con atención y toca el animal",
       visual: speakerVisual(),
       options: buildOptions(target, optionCount, false)
@@ -804,6 +811,7 @@
             quiz = null;
           }
           clearFreeTimers();
+          if (EJ.Assets && EJ.Assets.stopSounds) EJ.Assets.stopSounds();
           EJ.Speech.stop();
           window.removeEventListener("resize", handleResize);
           window.removeEventListener("orientationchange", handleResize);

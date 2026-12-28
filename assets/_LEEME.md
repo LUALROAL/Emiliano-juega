@@ -12,9 +12,9 @@ SVG y la síntesis de audio por archivos.
 ```text
 assets/
 ├── images/
-│   ├── animals/        15 PNG  — Perro, Gato, Vaca, Cerdo, Pato, Caballo,
+│   ├── animals/        16 JPG  — Perro, Gato, Vaca, Cerdo, Pato, Caballo,
 │   │                            Gallina, Oveja, Elefante, León, Tigre,
-│   │                            Jirafa, Mono, Conejo, Oso
+│   │                            Búho, Mono, Conejo, Oso, Rana
 │   ├── objects/         4 PNG  — manzana, estrella, pelota, globo
 │   ├── coloring/        8 PNG  — contornos para pintar
 │   └── decoration/      4 archivos — fondo, og, favicon, rana
@@ -31,7 +31,7 @@ especificaciones. **Abrí el que necesites antes de descargar.**
 
 ```text
 assets/sounds/animals/leon.mp3   ->   { id: "leon", name: "León" }
-assets/images/animals/vaca.png   ->   { id: "vaca", name: "Vaca" }
+assets/images/animals/vaca.jpg   ->   { id: "vaca", name: "Vaca" }
 ```
 
 Con eso, conectar un archivo nuevo es automático.

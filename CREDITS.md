@@ -33,7 +33,7 @@ Si algún día compartís o publicás la app, esto te cubre las espaldas.
 | Elefante | `elefante.mp3` | | | |
 | León | `leon.mp3` | | | |
 | Tigre | `tigre.mp3` | | | |
-| Jirafa | `jirafa.mp3` | | | |
+| Búho | `buho.mp3` | | | |
 | Mono | `mono.mp3` | | | |
 | Conejo | `conejo.mp3` | | | |
 | Oso | `oso.mp3` | | | |
@@ -43,21 +43,21 @@ Si algún día compartís o publicás la app, esto te cubre las espaldas.
 
 | Animal | Archivo | Fuente (URL) | Autor | Licencia |
 | --- | --- | --- | --- | --- |
-| Perro | `perro.png` | | | |
-| Gato | `gato.png` | | | |
-| Vaca | `vaca.png` | | | |
-| Cerdo | `cerdo.png` | | | |
-| Pato | `pato.png` | | | |
-| Caballo | `caballo.png` | | | |
-| Gallina | `gallina.png` | | | |
-| Oveja | `oveja.png` | | | |
-| Elefante | `elefante.png` | | | |
-| León | `leon.png` | | | |
-| Tigre | `tigre.png` | | | |
-| Jirafa | `jirafa.png` | | | |
-| Mono | `mono.png` | | | |
-| Conejo | `conejo.png` | | | |
-| Oso | `oso.png` | | | |
+| Perro | `perro.jpg` | | | |
+| Gato | `gato.jpg` | | | |
+| Vaca | `vaca.jpg` | | | |
+| Cerdo | `cerdo.jpg` | | | |
+| Pato | `pato.jpg` | | | |
+| Caballo | `caballo.jpg` | | | |
+| Gallina | `gallina.jpg` | | | |
+| Oveja | `oveja.jpg` | | | |
+| Elefante | `elefante.jpg` | | | |
+| León | `leon.jpg` | | | |
+| Tigre | `tigre.jpg` | | | |
+| Búho | `buho.jpg` | | | |
+| Mono | `mono.jpg` | | | |
+| Conejo | `conejo.jpg` | | | |
+| Oso | `oso.jpg` | | | |
 
 ## Objetos para contar
 

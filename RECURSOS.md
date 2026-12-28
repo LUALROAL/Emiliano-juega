@@ -3,9 +3,11 @@
 Inventario de todo lo que se podría reemplazar o mejorar con archivos reales
 (imágenes y sonidos). Extraído del código actual, no de memoria.
 
-> **Estado actual:** el proyecto **no necesita ningún archivo externo**.
-> Todo es SVG inline y audio sintetizado con Web Audio API. Esta lista es
-> para cuando quieras subir la calidad visual y sonora.
+> **Estado actual:** los 16 animales ya tienen **foto y sonido reales**
+> en `assets/images/animals/` (JPG de 600 × 600, fondo blanco) y
+> `assets/sounds/animals/` (MP3). El resto de los juegos sigue con SVG
+> inline y audio sintetizado con Web Audio API. Esta lista es para cuando
+> quieras subir la calidad de lo que falta.
 
 ---
 
@@ -39,7 +41,8 @@ Te va a salvar el día.
 
 ## 1. Ilustraciones de animales — 15 (juego Animales)
 
-Ruta: `assets/images/animals/<id>.png`
+Ruta: `assets/images/animals/<id>.jpg` — **ya están puestas**, 600 × 600,
+fondo blanco, calidad 85 (0,82 MB las 16 fotos juntas).
 
 | # | `id` | Nombre | Artículo | Onomatopeya actual |
 | --- | --- | --- | --- | --- |
@@ -54,7 +57,7 @@ Ruta: `assets/images/animals/<id>.png`
 | 9 | `elefante` | Elefante | el | prrr |
 | 10 | `leon` | León | el | grrr |
 | 11 | `tigre` | Tigre | el | grrr |
-| 12 | `jirafa` | Jirafa | la | hum |
+| 12 | `buho` | Búho | el | uu uu |
 | 13 | `mono` | Mono | el | u-u-á |
 | 14 | `conejo` | Conejo | el | sigue saltando |
 | 15 | `oso` | Oso | el | grrr suave |
@@ -63,8 +66,8 @@ Ruta: `assets/images/animals/<id>.png`
 
 | 16 | `rana` | Rana | la | croac | (sólo la usa `freeplay.js`) |
 
-> El `id` es el nombre del archivo. Si el archivo se llama `leon.png`,
-> se conecta solo. No hace falta renombrar nada.
+> El `id` es el nombre del archivo. Si falta una foto, la app muestra el
+> SVG de siempre: no hay que tocar código.
 
 ---
 
@@ -72,11 +75,8 @@ Ruta: `assets/images/animals/<id>.png`
 
 Ruta: `assets/sounds/animals/<id>.mp3`
 
-Mismos 16 `id` de arriba. **Este es el cambio de mayor impacto del proyecto.**
-
-Hoy la onomatopeya la dice la voz del sistema ("muu", "guau"). Un nene de
-2 años aprende mucho más con el sonido real de un animal que con una voz
-leyendo "muu". Es la diferencia entre un dato y una experiencia.
+Mismos 16 `id` de arriba. **Ya están puestos y suenan en la app.** Si
+falta un mp3, cae a la onomatopeya narrada por la voz del sistema.
 
 | Archivo | Qué tiene que sonar |
 | --- | --- |
@@ -91,7 +91,7 @@ leyendo "muu". Es la diferencia entre un dato y una experiencia.
 | `elefante.mp3` | Barrito |
 | `leon.mp3` | Rugido lejano, no aterrador |
 | `tigre.mp3` | Rugido suave, no aterrador |
-| `jirafa.mp3` | (casi muda; un resoplido suave) |
+| `buho.mp3` | Uu uu (ululato suave) |
 | `mono.mp3` | Chillido corto |
 | `conejo.mp3` | (casi muda; un resoplido) |
 | `oso.mp3` | Gruñido grave pero suave |
@@ -189,10 +189,10 @@ querés algo más elaborado.
 
 | Propiedad | Valor |
 | --- | --- |
-| Formato | **PNG-24 con transparencia** (o WebP si el navegador es moderno) |
-| Tamaño | **512×512** para animales y objetos |
-| Fondo | Transparente, sin sombra propia |
-| Peso | Menos de **80 KB** por archivo |
+| Formato | **JPG** de fondo blanco (los actuales) o PNG-24 con transparencia |
+| Tamaño | **600 × 600** |
+| Fondo | Blanco, sin sombra propia |
+| Peso | Menos de **120 KB** por archivo |
 | Estilo | Trazo oscuro, relleno plano, sin degradados |
 
 ### Sonidos
@@ -212,16 +212,20 @@ estridentes. Si al escucharlo con auriculares te sobresaltás, no va.
 
 ---
 
-## 9. Cómo se conecta (para cuando tengas los archivos)
+## 9. Cómo se conecta (ya está hecho)
 
-1. Creá `assets/images/animals/`, `assets/sounds/animals/`, etc.
-2. Nombrá cada archivo con el `id` exacto de las tablas de arriba.
-3. Avisame y yo agrego los campos `image` y `audio` a los objetos de
-   `animals.js` y `numbers.js`, con **fallback al SVG actual**: si falta un
-   archivo, la app sigue funcionando con el dibujo vectorial.
+`js/assets.js` expone `EJ.Assets` y hace todo el trabajo:
 
-Ese fallback es importante: así podés ir agregando de a uno sin que se
-rompa nada.
+1. `EJ.Assets.imageTag("animals", id, svg)` devuelve un `<img>` que apunta a
+   `assets/images/animals/<id>.jpg`. Si el archivo no existe, un listener de
+   `error` en captura cambia ese `<img>` por el SVG de respaldo.
+2. `EJ.Assets.playSound("animals", id, onFail)` reproduce el mp3. Si falta el
+   archivo o el navegador bloquea el audio, llama a `onFail()` para que la
+   voz diga la onomatopeya.
+3. `EJ.Assets.stopSounds()` corta el audio en curso al salir del juego.
+
+Para sumar un animal nuevo alcanza con nombrar los archivos con su `id`.
+No hay que tocar el código de los juegos.
 
 ---
 
@@ -229,16 +233,16 @@ rompa nada.
 
 | Prioridad | Qué | Impacto | Esfuerzo |
 | --- | --- | --- | --- |
-| **1** | Sonidos reales de animales (16) | 🔥🔥🔥 Altísimo | Bajo |
-| **2** | Ilustraciones de animales (15) | 🔥🔥 Alto | Medio |
+| ~~1~~ | ~~Sonidos reales de animales (16)~~ ✅ hecho | 🔥🔥🔥 Altísimo | Bajo |
+| ~~2~~ | ~~Ilustraciones de animales (15)~~ ✅ hecho | 🔥🔥 Alto | Medio |
 | **3** | Figuras para colorear (8) | 🔥🔥 Alto | Bajo |
 | **4** | Objetos para contar (4) | 🔥 Medio | Bajo |
 | 5 | Imagen para compartir | Bajo | Trivial |
 | 6 | Samples de piano | Cero | No hacerlo |
 
-**Mi recomendación:** arrancá por los **sonidos**. Son 16 archivos de 2
-segundos, los baja en una tarde, y el cambio se nota más que cualquier
-imagen. Después seguís con las ilustraciones.
+**Mi recomendación:** los dos primeros ya están. Lo que sigue con mejor
+relación impacto/esfuerzo son las **figuras para colorear** y los
+**objetos para contar**.
 
 ---
 

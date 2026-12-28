@@ -60,12 +60,12 @@
   ];
 
   var ANIMALS = [
-    { name: "perro", sound: "Guau guau", svg: animalSVG("perro") },
-    { name: "gato", sound: "Miau", svg: animalSVG("gato") },
-    { name: "vaca", sound: "Muu", svg: animalSVG("vaca") },
-    { name: "pato", sound: "Cuac cuac", svg: animalSVG("pato") },
-    { name: "oveja", sound: "Beee", svg: animalSVG("oveja") },
-    { name: "rana", sound: "Croac croac", svg: animalSVG("rana") }
+    { name: "perro", sound: "Guau guau", svg: animalArt("perro") },
+    { name: "gato", sound: "Miau", svg: animalArt("gato") },
+    { name: "vaca", sound: "Muu", svg: animalArt("vaca") },
+    { name: "pato", sound: "Cuac cuac", svg: animalArt("pato") },
+    { name: "oveja", sound: "Beee", svg: animalArt("oveja") },
+    { name: "rana", sound: "Croac croac", svg: animalArt("rana") }
   ];
 
   var PIANO_NOTES = [
@@ -193,6 +193,17 @@
       '<ellipse cx="72" cy="74" rx="5.5" ry="3.4" fill="#FF9EC4" stroke="none" opacity="0.7"/>' +
       "</g></svg>"
     );
+  }
+
+  /**
+   * Arte de la tarjeta de animal: foto real si existe (con el SVG de
+   * respaldo) o el dibujo vectorial si todavía no hay archivo.
+   */
+  function animalArt(name) {
+    if (EJ.Assets && EJ.Assets.imageTag) {
+      return EJ.Assets.imageTag("animals", name, animalSVG(name));
+    }
+    return animalSVG(name);
   }
 
   function balloonSVG(color) {
@@ -437,6 +448,13 @@
         EJ.Mascot.say("Color " + entry.name + ". ¡Mira cómo brilla!", { hold: 1900 });
       }
 
+      /** Habla el nombre (y la onomatopeya sólo si el mp3 no sonó). */
+      function sayAnimalName(entry, withSound) {
+        var name = entry.name.charAt(0).toUpperCase() + entry.name.slice(1);
+        var text = withSound ? name + ". " + entry.sound + "." : name + ".";
+        EJ.Mascot.say(text, { hold: withSound ? 2300 : 1700 });
+      }
+
       function actAnimal(tile, art, label) {
         animalIndex = (animalIndex + 1) % ANIMALS.length;
         var entry = ANIMALS[animalIndex];
@@ -444,9 +462,16 @@
         label.textContent = entry.name;
         EJ.Audio.select();
         EJ.Rewards.sparkleAt(tile, 5);
-        EJ.Mascot.say(entry.name.charAt(0).toUpperCase() + entry.name.slice(1) + ". " + entry.sound + ".", {
-          hold: 2300
+
+        // Suena el animal de verdad; si el archivo falla, la voz lo imita.
+        if (!EJ.Assets || typeof EJ.Assets.playSound !== "function") {
+          sayAnimalName(entry, true);
+          return;
+        }
+        var played = EJ.Assets.playSound("animals", entry.name, function () {
+          if (!destroyed) sayAnimalName(entry, true);
         });
+        if (played) sayAnimalName(entry, false);
       }
 
       function actShape(tile, art, label) {
@@ -662,6 +687,7 @@
           if (destroyed) return;
           destroyed = true;
           clearAllTimers();
+          if (EJ.Assets && EJ.Assets.stopSounds) EJ.Assets.stopSounds();
           EJ.Speech.stop();
           EJ.Mascot.stopDance();
           balloonCount = 0;

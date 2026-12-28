@@ -11,3 +11,6 @@ desktop.ini
 # Por si alguna vez se agrega tooling (hoy el proyecto no tiene build)
 node_modules/
 package-lock.json
+
+# Originales sin optimizar: quedan en disco pero fuera del repo
+assets/.fuentes/

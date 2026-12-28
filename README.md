@@ -86,9 +86,9 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 **Animales**
 - 15 animales con ilustración SVG propia, nombre y onomatopeya.
 - **Encuentra el animal**: “¿Dónde está el gato?”.
-- **El sonido**: la mascota dice “Muu… ¿quién hace ese sonido?” y hay que tocar el animal.
+- **El sonido**: suena el animal y hay que tocar cuál es; la pregunta es “¿Quién hace este sonido?”.
 - **Granja**: todos los animales se pueden tocar para escuchar su nombre y su sonido.
-- No se usan audios de animales inventados: la onomatopeya se narra con la voz del sistema.
+- **Fotos y sonidos reales**: si existe `assets/images/animals/<id>.jpg` se muestra la foto; si no, el SVG de siempre. Lo mismo con `assets/sounds/animals/<id>.mp3`: si está, suena el animal; si falta, la onomatopeya la narra la voz del sistema. Se pueden agregar de a uno sin romper nada.
 
 **Números**
 - **Encuentra el número**: rango 1–3, 1–5 o 1–10 según la dificultad.
@@ -359,6 +359,11 @@ Reglas para las ilustraciones:
 - Nada de imágenes remotas ni emojis como ilustración principal.
 - Nada de sonidos de animales inventados: si no hay archivo de audio real, usá la onomatopeya escrita y la voz.
 
+Archivos opcionales (no hay que tocar código, `js/assets.js` los busca por `id`):
+
+- **Foto:** `assets/images/animals/<id>.jpg` (600 × 600, fondo blanco). Si existe se muestra la foto; si falta, queda el SVG de siempre.
+- **Sonido:** `assets/sounds/animals/<id>.mp3`. Si existe suena el animal; si falta, la voz narra la onomatopeya.
+
 ---
 
 ## 8. Cómo modificar los colores
@@ -481,6 +486,7 @@ Juegos/
     ├── rewards.js         Estrellas, confeti y celebraciones
     ├── fullscreen.js      Pantalla completa
     ├── engine.js          Utilidades, registro y motor de preguntas
+    ├── assets.js          Fotos y sonidos reales, con respaldo al SVG
     ├── settings.js        Panel de adultos
     ├── router.js          Navegación y ciclo de vida de los juegos
     ├── app.js             Arranque, menú y controles globales
@@ -496,20 +502,19 @@ Juegos/
         ├── piano.js       Piano
         ├── drawing.js     Dibujo
         └── freeplay.js    Jugar libremente
-└── assets/              Opcional: hoy sólo tiene los _LEEME.md
+└── assets/              Opcional: fotos y sonidos reales
     ├── images/
-    │   ├── animals/       15 PNG   (opcional)
+    │   ├── animals/       16 JPG   (600 × 600, fondo blanco)
     │   ├── objects/        4 PNG   (opcional)
     │   ├── coloring/       8 PNG   (opcional)
     │   └── decoration/     Fondo, og, favicon (opcional)
     └── sounds/
-        └── animals/       16 MP3   (opcional)
+        └── animals/       16 MP3   (ya incluidos)
 ```
 
-La carpeta `assets/` **existe y está lista, pero es opcional**: contiene sólo
-los `_LEEME.md` de cada subcarpeta. La app funciona igual con la carpeta
-vacía, porque **todas las ilustraciones son SVG escritos dentro del código**
-y el audio se sintetiza con Web Audio API. No se descarga nada.
+La carpeta `assets/` **ya tiene las fotos y los sonidos de los 16 animales**
+(optimizados a 600 × 600 y pocos KB por archivo), pero sigue siendo
+opcional: si un archivo falta, la app usa su versión vectorial y la voz.
 
 Si querés agregar imágenes o sonidos reales, la estructura y los nombres
 exactos de archivo están documentados en `assets/_LEEME.md` y en
@@ -623,7 +628,7 @@ Todo vive en `localStorage`, en tres claves con nombre versionado:
 - La calidad de la voz depende de las voces instaladas en el sistema operativo.
 - En algunos navegadores, `localStorage` puede estar restringido al abrir archivos locales; en ese caso la app avisa y usa memoria durante la sesión.
 - La pantalla completa y el audio necesitan una interacción previa del usuario (política del navegador).
-- Los sonidos de animales son onomatopeyas narradas, no grabaciones reales.
+- Si falta el mp3 de un animal, la onomatopeya la narra la voz del sistema (no es una grabación).
 
 ---
 

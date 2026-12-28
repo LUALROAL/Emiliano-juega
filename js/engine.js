@@ -347,6 +347,21 @@
         speakQuestion();
       }
       scheduleAutoRepeat();
+
+      // Enganche opcional: sonido real de la ronda (adiviná el animal).
+      // Va después de la pregunta, para que la voz y el audio no se pisen.
+      if (
+        round.soundToPlay &&
+        EJ.Assets &&
+        typeof EJ.Assets.playSound === "function"
+      ) {
+        setTimer(function () {
+          if (state.destroyed) return;
+          EJ.Assets.playSound("animals", round.soundToPlay, function () {
+            if (round.soundText) EJ.Speech.say(round.soundText);
+          });
+        }, 760);
+      }
     }
 
     function showHint(announce) {
@@ -377,6 +392,33 @@
     function successMessage(opt) {
       var base = (config.successText && config.successText(opt)) || Util.pick(PHRASES.correct);
       return base;
+    }
+
+    /**
+     * Sonido real de la opción acertada (si el juego lo trae en opt.sound).
+     * Espera a que termine la frase de felicitación, pero nunca más allá
+     * de LIMIT: el audio tiene que sonar antes de la próxima ronda.
+     */
+    function playOptionSound(opt) {
+      if (!opt || !opt.sound) return;
+      if (!EJ.Assets || typeof EJ.Assets.playSound !== "function") return;
+
+      var STEP = 240;
+      var LIMIT = 1400;
+      var waited = 0;
+
+      function attempt() {
+        if (state.destroyed) return;
+        var speaking = !!(EJ.Speech && typeof EJ.Speech.isSpeaking === "function" && EJ.Speech.isSpeaking());
+        if (speaking && waited < LIMIT) {
+          waited += STEP;
+          setTimer(attempt, STEP);
+          return;
+        }
+        EJ.Assets.playSound("animals", opt.sound, null);
+      }
+
+      setTimer(attempt, STEP);
     }
 
     function handleCorrect(opt, button) {
@@ -411,6 +453,9 @@
           console.error("[motor] onCorrect", error);
         }
       }
+
+      // Enganche opcional: sonido real del animal recién acertado.
+      playOptionSound(opt);
 
       var advance = function () {
         if (state.destroyed) return;
@@ -503,6 +548,7 @@
         state.destroyed = true;
         clearTimers();
         EJ.Speech.stop();
+        if (EJ.Assets && typeof EJ.Assets.stopSounds === "function") EJ.Assets.stopSounds();
         root.remove();
         if (config.onDestroy) config.onDestroy();
       },
