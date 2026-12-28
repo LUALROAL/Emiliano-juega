@@ -91,7 +91,7 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 - **Fotos y sonidos reales**: si existe `assets/images/animals/<id>.jpg` se muestra la foto; si no, el SVG de siempre. Lo mismo con `assets/sounds/animals/<id>.mp3`: si está, suena el animal; si falta, la onomatopeya la narra la voz del sistema. Se pueden agregar de a uno sin romper nada.
 
 **Números**
-- **Encuentra el número**: rango 1–3, 1–5 o 1–10 según la dificultad.
+- **Encuentra el número**: todas las opciones van de 0 a 10, siempre. La dificultad cambia cuántas opciones se muestran (2 a 4), no qué números aparecen.
 - **Contemos juntos**: aparecen manzanas o estrellas y la mascota cuenta lentamente, iluminando cada objeto.
 - **Presiona y cuenta**: cada clic suma uno y dice el número. Se puede reiniciar el conteo.
 
@@ -595,7 +595,8 @@ Todo vive en `localStorage`, en tres claves con nombre versionado:
 
 **Números**
 - El conteo coincide con la cantidad de objetos.
-- Los rangos respetan la dificultad (1–3, 1–5, 1–10).
+- Siempre hay una única respuesta correcta y las opciones van de 0 a 10.
+- En «Contemos juntos» nunca se piden cero objetos, pero 0 sí aparece como opción.
 
 **Narración**
 - Repite la instrucción con el botón.

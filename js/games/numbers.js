@@ -73,11 +73,13 @@
     return value.charAt(0).toUpperCase() + value.slice(1);
   }
 
+  /**
+   * Todas las opciones van de 0 a 10, sin importar la dificultad.
+   * La dificultad ahora decide CUÁNTAS opciones se muestran (2 a 4),
+   * no qué números aparecen.
+   */
   function numberRange() {
-    var difficulty = EJ.State.settings.difficulty;
-    if (difficulty === "advanced") return { min: 1, max: 10 };
-    if (difficulty === "medium") return { min: 1, max: 5 };
-    return { min: 1, max: 3 };
+    return { min: 0, max: 10 };
   }
 
   function tintFor(value) {
@@ -219,7 +221,7 @@
     var range = numberRange();
     var span = range.max - range.min + 1;
     var wanted = Math.min(Math.max(2, EJ.State.optionsFor(2, 4)), span);
-    var count = Util.randInt(range.min, range.max);
+    var count = Util.randInt(1, range.max); // nunca 0 objetos que contar
     var kind = Util.pick(COUNT_KINDS);
     var thing = count === 1 ? kind.one : kind.many;
 
