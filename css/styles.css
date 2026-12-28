@@ -120,7 +120,10 @@ body {
 
 .ej-title {
   font-size: clamp(1.4rem, 2.5vw, 2.4rem);
-  line-height: 1;
+  /* Ojo: con line-height 1 + overflow hidden, la colita de la j y la g
+     se recortaban y el título se leía «Emiliano ¡ueqa». */
+  line-height: 1.18;
+  padding-bottom: 1px;
   letter-spacing: 0.4px;
   color: var(--ink);
   text-shadow: 0 3px 0 rgba(255, 255, 255, 0.8);
