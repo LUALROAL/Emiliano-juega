@@ -191,6 +191,15 @@
 .ej-option.is-correct {
   animation: ej-correct-glow 0.9s var(--ease-soft) 2, ej-bounce 0.6s var(--ease-toy);
   z-index: 3;
+  /* Cuando termina el rebote, la tarjeta se queda agrandada mientras
+     suena la explicación; recién después pasa la ronda siguiente. */
+  transform: scale(1.06);
+  transition: transform 0.35s var(--ease-toy);
+}
+
+.ej-option.is-correct .ej-option__art {
+  transform: scale(1.07);
+  transition: transform 0.35s var(--ease-toy);
 }
 
 .ej-option.is-hint {

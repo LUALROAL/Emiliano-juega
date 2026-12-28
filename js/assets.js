@@ -123,6 +123,29 @@
     playing = [];
   }
 
+  /** ¿Hay algún mp3 sonando ahora mismo? Lo usa el motor para no pasar
+   *  de ronda antes de que el animal termine de sonar. */
+  function isPlaying() {
+    var now = Date.now();
+    for (var i = 0; i < playing.length; i += 1) {
+      var audio = playing[i];
+      if (!audio || audio.paused || audio.ended) continue;
+      // Si el navegador nunca avisa que terminó, igual lo damos por
+      // terminado al vencer el plazo: no dejamos el juego esperando.
+      if (audio.__ejDeadline && now > audio.__ejDeadline) continue;
+      if (
+        typeof audio.currentTime === "number" &&
+        typeof audio.duration === "number" &&
+        audio.duration > 0 &&
+        audio.currentTime >= audio.duration
+      ) {
+        continue;
+      }
+      return true;
+    }
+    return false;
+  }
+
   function playSound(kind, id, onFail) {
     /* Silencio pedido: no suena y NO cae a la voz. */
     if (soundsBlocked()) return false;
@@ -157,6 +180,15 @@
 
     audio.onerror = fail;
     audio.volume = Math.min(1, volumeLevel());
+    // Plazo de seguridad: si 'ended' nunca llega, no trabamos la ronda.
+    audio.__ejDeadline = Date.now() + 8000;
+    if (typeof audio.addEventListener === "function") {
+      audio.addEventListener("loadedmetadata", function () {
+        if (audio.duration && isFinite(audio.duration)) {
+          audio.__ejDeadline = Date.now() + audio.duration * 1000 + 600;
+        }
+      });
+    }
     playing.push(audio);
 
     try {
@@ -208,7 +240,10 @@
     playSound: playSound,
 
     /** Corta el audio en curso (al salir del juego o al silenciar). */
-    stopSounds: stopSounds
+    stopSounds: stopSounds,
+
+    /** true mientras haya un mp3 sonando. */
+    isPlaying: isPlaying
   };
 
   EJ.Assets = Assets;

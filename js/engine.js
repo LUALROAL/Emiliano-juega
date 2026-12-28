@@ -497,6 +497,24 @@
       // Enganche opcional: sonido real del animal recién acertado.
       playOptionSound(opt);
 
+      // La respuesta se queda en pantalla hasta que terminan la voz y el
+      // sonido, y como mínimo el tiempo configurado. Antes avanzaba a los
+      // 1,6 s y se comía la explicación a la mitad.
+      var MIN_SHOW = delay;
+      var MAX_WAIT = 12000;
+      var STEP = 200;
+      var waited = 0;
+
+      function stillTalking() {
+        if (EJ.Speech && typeof EJ.Speech.isSpeaking === "function" && EJ.Speech.isSpeaking()) {
+          return true;
+        }
+        if (EJ.Assets && typeof EJ.Assets.isPlaying === "function" && EJ.Assets.isPlaying()) {
+          return true;
+        }
+        return false;
+      }
+
       var advance = function () {
         if (state.destroyed) return;
         if (EJ.Rewards.isCelebrating && EJ.Rewards.isCelebrating()) {
@@ -505,7 +523,23 @@
         }
         nextRound();
       };
-      setTimer(advance, delay);
+
+      var waitAndAdvance = function () {
+        if (state.destroyed) return;
+        waited += STEP;
+        if (waited < MIN_SHOW) {
+          setTimer(waitAndAdvance, STEP);
+          return;
+        }
+        // El tope evita quedarse trabado si la voz nunca avisa que terminó.
+        if (stillTalking() && waited < MAX_WAIT) {
+          setTimer(waitAndAdvance, STEP);
+          return;
+        }
+        advance();
+      };
+
+      setTimer(waitAndAdvance, STEP);
     }
 
     function handleWrong(opt, button) {
