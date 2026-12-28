@@ -1,0 +1,222 @@
+/* ==========================================================================
+   animations.css — Animaciones suaves y reutilizables
+   ========================================================================== */
+
+@keyframes ej-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-14px) scale(1.02); }
+  55% { transform: translateY(0) scale(0.99); }
+  75% { transform: translateY(-6px) scale(1.01); }
+}
+
+@keyframes ej-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes ej-shake-happy {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-4deg); }
+  45% { transform: rotate(4deg); }
+  70% { transform: rotate(-3deg); }
+}
+
+@keyframes ej-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ej-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes ej-confetti-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 108vh, 0) rotate(var(--spin, 540deg)); opacity: 0; }
+}
+
+@keyframes ej-star-sparkle {
+  0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+  100% { transform: scale(0.2) translateY(-46px) rotate(35deg); opacity: 0; }
+}
+
+@keyframes ej-star-pop {
+  0% { transform: scale(0.4) rotate(-18deg); }
+  60% { transform: scale(1.22) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes ej-elephant-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-16deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-8deg); }
+}
+
+@keyframes ej-button-press {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.93); }
+  75% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ej-bubble-pop {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.22); opacity: 0.9; }
+  100% { transform: scale(0.2); opacity: 0; }
+}
+
+@keyframes ej-balloon-float {
+  0% { transform: translate3d(0, 12vh, 0) rotate(-2deg); }
+  50% { transform: translate3d(var(--sway, 14px), -46vh, 0) rotate(2deg); }
+  100% { transform: translate3d(0, -118vh, 0) rotate(-1deg); }
+}
+
+@keyframes ej-mascot-blink {
+  0%, 92%, 100% { transform: scaleY(0); }
+  95%, 97% { transform: scaleY(1); }
+}
+
+@keyframes ej-correct-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 235, 59, 0), var(--shadow-toy); }
+  50% { box-shadow: 0 0 0 14px rgba(255, 235, 59, 0.45), var(--shadow-toy); }
+}
+
+@keyframes ej-hint-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.1), var(--shadow-toy); }
+  50% { box-shadow: 0 0 0 16px rgba(76, 175, 80, 0.5), var(--shadow-toy); }
+}
+
+@keyframes ej-idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes ej-ear-wiggle-left {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(-7deg); }
+  96% { transform: rotate(3deg); }
+}
+
+@keyframes ej-ear-wiggle-right {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92% { transform: rotate(7deg); }
+  96% { transform: rotate(-3deg); }
+}
+
+@keyframes ej-trunk-swing {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes ej-lock-progress {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes ej-rainbow-hue {
+  0%, 100% { filter: hue-rotate(0deg); }
+  50% { filter: hue-rotate(18deg); }
+}
+
+@keyframes ej-ripple {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; }
+}
+
+@keyframes ej-mascot-dance {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  15% { transform: translateY(-10px) rotate(-6deg); }
+  30% { transform: translateY(0) rotate(6deg); }
+  45% { transform: translateY(-14px) rotate(-4deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+  80% { transform: translateY(-6px) rotate(-2deg); }
+}
+
+/* -------------------------------------------------------------- Aplicaciones */
+.anim-bounce { animation: ej-bounce 0.6s var(--ease-toy); }
+.anim-pulse { animation: ej-pulse 1.6s var(--ease-soft) infinite; }
+.anim-shake { animation: ej-shake-happy 0.7s var(--ease-toy); }
+.anim-fade-in { animation: ej-fade-in 0.4s var(--ease-soft) both; }
+.anim-fade-out { animation: ej-fade-out 0.35s var(--ease-soft) forwards; }
+.anim-press { animation: ej-button-press 0.32s var(--ease-toy); }
+.anim-correct { animation: ej-correct-glow 0.9s var(--ease-soft) 2; }
+.anim-hint { animation: ej-hint-glow 1.4s var(--ease-soft) infinite; }
+.anim-dance { animation: ej-mascot-dance 1s var(--ease-toy) infinite; }
+
+.ej-mascot-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ej-mascot-svg .ej-mascot-body {
+  animation: ej-idle-bob 3.2s var(--ease-soft) infinite;
+}
+
+.ej-mascot-svg .ej-ear-l {
+  transform-box: fill-box;
+  transform-origin: 80% 60%;
+  animation: ej-ear-wiggle-left 6.4s var(--ease-soft) infinite;
+}
+
+.ej-mascot-svg .ej-ear-r {
+  transform-box: fill-box;
+  transform-origin: 20% 60%;
+  animation: ej-ear-wiggle-right 6.4s var(--ease-soft) infinite;
+}
+
+.ej-mascot-svg .ej-trunk {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: ej-trunk-swing 3.8s var(--ease-soft) infinite;
+}
+
+.ej-mascot-svg .ej-lid {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(0);
+  animation: ej-mascot-blink 5.6s steps(1, end) infinite;
+}
+
+.ej-mascot-svg.is-waving .ej-trunk {
+  animation: ej-elephant-wave 0.9s var(--ease-toy) 3;
+}
+
+.ej-mascot-svg.is-happy .ej-mascot-body {
+  animation: ej-bounce 0.7s var(--ease-toy) 2;
+}
+
+.ej-mascot-svg.is-dancing .ej-mascot-body {
+  animation: ej-mascot-dance 0.9s var(--ease-toy) infinite;
+}
+
+/* Confeti y estrellas (DOM) */
+.ej-confetti-piece {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  animation: ej-confetti-fall var(--dur, 3s) linear forwards;
+  will-change: transform;
+}
+
+.ej-spark-star {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  color: #FFC107;
+  animation: ej-star-sparkle var(--dur, 0.9s) var(--ease-soft) forwards;
+  will-change: transform, opacity;
+}
+
+.ej-spark-star svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.15));
+}

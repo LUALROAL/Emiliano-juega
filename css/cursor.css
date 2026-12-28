@@ -1,0 +1,100 @@
+/* ==========================================================================
+   cursor.css — Cursor gigante personalizado
+   El punto activo (punta de la flecha) coincide con el (0,0) del elemento.
+   ========================================================================== */
+
+.ej-cursor,
+.ej-cursor-ring,
+.ej-cursor-ripple {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 95;
+  will-change: transform;
+}
+
+.ej-cursor {
+  width: var(--cursor-size, 90px);
+  height: var(--cursor-size, 90px);
+  transform-origin: 0 0;
+  transition: opacity 0.18s ease, filter 0.18s ease;
+  filter: drop-shadow(3px 5px 3px rgba(15, 30, 60, 0.35));
+  opacity: 0;
+}
+
+.ej-cursor.is-visible {
+  opacity: 1;
+}
+
+.ej-cursor svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.12s var(--ease-toy);
+  transform-origin: 0 0;
+}
+
+.ej-cursor.is-hot svg {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px rgba(255, 235, 59, 0.85));
+}
+
+.ej-cursor.is-pressed svg {
+  transform: scale(0.86);
+}
+
+/* Círculo de seguimiento */
+.ej-cursor-ring {
+  width: calc(var(--cursor-size, 90px) * 0.46);
+  height: calc(var(--cursor-size, 90px) * 0.46);
+  margin: calc(var(--cursor-size, 90px) * -0.23) 0 0 calc(var(--cursor-size, 90px) * -0.23);
+  border-radius: 50%;
+  border: 3px dashed rgba(27, 58, 99, 0.35);
+  background: radial-gradient(circle, rgba(255, 235, 59, 0.28) 0%, rgba(255, 235, 59, 0) 68%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ej-cursor-ring.is-visible {
+  opacity: 1;
+}
+
+/* Onda al hacer clic */
+.ej-cursor-ripple {
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 235, 59, 0.95);
+  background: rgba(255, 235, 59, 0.3);
+  opacity: 0;
+}
+
+.ej-cursor-ripple.is-active {
+  animation: ej-ripple 0.55s ease-out forwards;
+}
+
+/* Partículas de clic (estrellitas) */
+.ej-click-spark {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: var(--spark-color, #FFEB3B);
+  box-shadow: 0 0 10px rgba(255, 235, 59, 0.8);
+  z-index: 94;
+  animation: ej-star-sparkle 0.7s ease-out forwards;
+}
+
+/* Dispositivos sin mouse fino: no mostramos cursor flotante */
+@media (hover: none), (pointer: coarse) {
+  .ej-cursor,
+  .ej-cursor-ring,
+  .ej-cursor-ripple,
+  .ej-click-spark {
+    display: none !important;
+  }
+}

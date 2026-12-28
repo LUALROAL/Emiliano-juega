@@ -1,0 +1,13 @@
+# Sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Por si alguna vez se agrega tooling (hoy el proyecto no tiene build)
+node_modules/
+package-lock.json

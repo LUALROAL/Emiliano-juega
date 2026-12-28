@@ -1,0 +1,526 @@
+/* =============================================================
+   engine.js — Motor reutilizable de juegos
+   Incluye:
+   - Utilidades compartidas.
+   - Registro de juegos (tarjetas del menú).
+   - Motor de preguntas "¿Dónde está...?" reutilizado por
+     colores, animales, números, figuras y tamaños.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var EJ = (window.EJ = window.EJ || {});
+
+  /* -------------------------------------------------------------- Utilidades */
+  var Util = {
+    clamp: function (value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    },
+
+    randInt: function (min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    },
+
+    pick: function (list) {
+      if (!list || !list.length) return null;
+      return list[Math.floor(Math.random() * list.length)];
+    },
+
+    shuffle: function (list) {
+      var copy = list.slice();
+      for (var i = copy.length - 1; i > 0; i -= 1) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    },
+
+    /** Elige `count` elementos únicos al azar. */
+    sample: function (list, count) {
+      return Util.shuffle(list).slice(0, Math.max(0, Math.min(count, list.length)));
+    },
+
+    escapeHtml: function (text) {
+      return String(text === undefined || text === null ? "" : text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    },
+
+    clear: function (node) {
+      while (node && node.firstChild) node.removeChild(node.firstChild);
+    },
+
+    /** Devuelve true si el usuario prefiere menos movimiento. */
+    reducedMotion: function () {
+      var s = (EJ.State && EJ.State.settings) || {};
+      if (s.reduceMotion) return true;
+      if (s.animationsEnabled === false) return true;
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+  };
+
+  /* ------------------------------------------------------ Registro de juegos */
+  var Games = {};
+  var gameList = [];
+
+  function registerGame(definition) {
+    if (!definition || !definition.id || typeof definition.start !== "function") {
+      console.warn("[motor] Juego inválido", definition);
+      return;
+    }
+    Games[definition.id] = definition;
+    var existing = gameList.findIndex(function (game) {
+      return game.id === definition.id;
+    });
+    if (existing >= 0) gameList[existing] = definition;
+    else gameList.push(definition);
+    gameList.sort(function (a, b) {
+      return (a.order || 50) - (b.order || 50);
+    });
+  }
+
+  /* -------------------------------------------------------------- Frases base */
+  var PHRASES = {
+    correct: ["¡Muy bien!", "¡Excelente!", "¡Lo logró!", "¡Qué divertido!", "¡Bravo!", "¡Fantástico!"],
+    wrong: ["Casi… vamos otra vez.", "Intentemos de nuevo.", "Busquemos juntos.", "Tú puedes, prueba otra vez."],
+    hint: ["Mira, está aquí.", "Te muestro cuál es.", "Mira este."]
+  };
+
+  /* ------------------------------------------------------- Motor de preguntas */
+  /**
+   * config:
+   * {
+   *   gameId, stage, category,
+   *   buildRound(ctx) -> { prompt, speak, sub, visual, options:[...], key },
+   *   optionHTML(opt, round) -> string,
+   *   optionClass(opt, round) -> string,
+   *   optionStyle(opt, round) -> string,
+   *   successText(opt) -> string,
+   *   hintText(opt) -> string,
+   *   onCorrect(opt, button, round),
+   *   onWrong(opt, button, round),
+   *   onHint(opt, button),
+   *   onRound(round, instance),
+   *   onDestroy(),
+   *   advanceDelay (ms), showDots (bool)
+   * }
+   */
+  function createQuiz(config) {
+    var settings = function () {
+      return EJ.State.settings;
+    };
+
+    var state = {
+      destroyed: false,
+      paused: false,
+      locked: false,
+      cooldown: false,
+      errors: 0,
+      round: 0,
+      streak: 0,
+      lastKey: null,
+      current: null,
+      timers: [],
+      autoRepeatTimer: null,
+      speechTimer: null,
+      speechWait: 0,
+      buttons: []
+    };
+
+    var root = document.createElement("div");
+    root.className = "ej-quiz";
+
+    var head = document.createElement("div");
+    head.className = "ej-quiz__head";
+
+    var promptEl = document.createElement("p");
+    promptEl.className = "ej-quiz__prompt";
+    promptEl.setAttribute("aria-live", "polite");
+
+    var subEl = document.createElement("p");
+    subEl.className = "ej-quiz__sub";
+    subEl.hidden = true;
+
+    var visualEl = document.createElement("div");
+    visualEl.className = "ej-quiz__visual";
+
+    var dotsEl = document.createElement("div");
+    dotsEl.className = "ej-round-dots";
+    dotsEl.setAttribute("aria-hidden", "true");
+
+    var optionsEl = document.createElement("div");
+    optionsEl.className = "ej-options";
+    optionsEl.setAttribute("role", "group");
+    optionsEl.setAttribute("aria-label", "Opciones para elegir");
+
+    head.appendChild(promptEl);
+    head.appendChild(subEl);
+    head.appendChild(visualEl);
+    if (config.showDots !== false) head.appendChild(dotsEl);
+    root.appendChild(head);
+    root.appendChild(optionsEl);
+    config.stage.appendChild(root);
+
+    function setTimer(fn, delay) {
+      var id = window.setTimeout(function () {
+        state.timers = state.timers.filter(function (timer) {
+          return timer !== id;
+        });
+        if (!state.destroyed) fn();
+      }, delay);
+      state.timers.push(id);
+      return id;
+    }
+
+    function clearTimers() {
+      state.timers.forEach(function (id) {
+        window.clearTimeout(id);
+      });
+      state.timers = [];
+      if (state.autoRepeatTimer) {
+        window.clearTimeout(state.autoRepeatTimer);
+        state.autoRepeatTimer = null;
+      }
+      if (state.speechTimer) {
+        window.clearTimeout(state.speechTimer);
+        state.speechTimer = null;
+      }
+      state.speechWait = 0;
+    }
+
+    function renderDots() {
+      if (config.showDots === false) return;
+      Util.clear(dotsEl);
+      for (var i = 0; i < 5; i += 1) {
+        var dot = document.createElement("span");
+        dot.className = "ej-round-dot" + (i < state.streak ? " is-done" : "");
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    function currentPromptText() {
+      if (!state.current) return "";
+      return state.current.speak || state.current.prompt || "";
+    }
+
+    function speakQuestion() {
+      if (!state.current) return;
+      var text = currentPromptText();
+      if (!text) return;
+      // Si otra voz está hablando (por ejemplo el nombre del juego),
+      // esperamos un momento para no cortarla.
+      if (state.speechWait < 9 && EJ.Speech.isSpeaking && EJ.Speech.isSpeaking()) {
+        state.speechWait += 1;
+        if (state.speechTimer) window.clearTimeout(state.speechTimer);
+        state.speechTimer = window.setTimeout(function () {
+          state.speechTimer = null;
+          speakQuestion();
+        }, 240);
+        return;
+      }
+      state.speechWait = 0;
+      if (config.mascot !== false) EJ.Mascot.say(text);
+      else EJ.Speech.say(text);
+    }
+
+    function scheduleAutoRepeat() {
+      if (state.autoRepeatTimer) window.clearTimeout(state.autoRepeatTimer);
+      state.autoRepeatTimer = null;
+      if (!settings().autoRepeat || state.locked) return;
+      state.autoRepeatTimer = window.setTimeout(function () {
+        if (state.destroyed || state.paused || state.locked) return;
+        if (EJ.Speech.isSpeaking()) {
+          scheduleAutoRepeat();
+          return;
+        }
+        EJ.Speech.say(currentPromptText());
+        scheduleAutoRepeat();
+      }, 9000);
+    }
+
+    function buildButtons(round) {
+      state.buttons = [];
+      optionsEl.innerHTML = "";
+      optionsEl.dataset.count = String(round.options.length);
+      optionsEl.setAttribute("aria-label", "Opciones para elegir: " + round.options.length);
+
+      round.options.forEach(function (opt) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "ej-option";
+        if (opt.light) button.classList.add("ej-option--light");
+        if (config.optionClass) {
+          var extra = config.optionClass(opt, round);
+          if (extra) button.className += " " + extra;
+        }
+        button.dataset.id = String(opt.id);
+        button.setAttribute("aria-label", opt.ariaLabel || opt.label || "Opción");
+        if (config.optionStyle) {
+          var style = config.optionStyle(opt, round);
+          if (style) button.style.cssText += style;
+        } else if (opt.bg) {
+          button.style.setProperty("--opt-bg", opt.bg);
+          if (opt.ink) button.style.setProperty("--opt-ink", opt.ink);
+        }
+        button.innerHTML =
+          (config.optionHTML && config.optionHTML(opt, round)) ||
+          '<span class="ej-option__label">' + Util.escapeHtml(opt.label) + "</span>";
+        button.addEventListener("click", function () {
+          handleAnswer(button, opt);
+        });
+        optionsEl.appendChild(button);
+        state.buttons.push(button);
+      });
+    }
+
+    function nextRound() {
+      if (state.destroyed) return;
+      clearTimers();
+      state.paused = false;
+      state.locked = false;
+      state.cooldown = false;
+      state.errors = 0;
+      state.round += 1;
+      state.speechWait = 0;
+
+      var round = null;
+      var attempts = 0;
+      do {
+        round = config.buildRound({
+          round: state.round,
+          previous: state.lastKey,
+          difficulty: settings().difficulty
+        });
+        attempts += 1;
+      } while (
+        round &&
+        round.key &&
+        state.lastKey &&
+        String(round.key) === String(state.lastKey) &&
+        attempts < 18
+      );
+
+      if (!round || !round.options || !round.options.length) {
+        console.warn("[motor] Ronda inválida en", config.gameId);
+        return;
+      }
+
+      state.current = round;
+      state.lastKey = round.key || round.prompt;
+      promptEl.textContent = round.prompt || "";
+
+      if (round.sub) {
+        subEl.textContent = round.sub;
+        subEl.hidden = false;
+      } else {
+        subEl.textContent = "";
+        subEl.hidden = true;
+      }
+
+      visualEl.innerHTML = round.visual || "";
+      visualEl.hidden = !round.visual;
+      if (state.streak >= 5) state.streak = 0;
+      renderDots();
+      buildButtons(round);
+
+      if (config.onRound) {
+        try {
+          config.onRound(round, instance);
+        } catch (error) {
+          console.error("[motor] onRound", error);
+        }
+      }
+
+      if (state.round === 1) {
+        // Deja terminar la transición y la voz del nombre del juego.
+        if (state.speechTimer) window.clearTimeout(state.speechTimer);
+        state.speechTimer = window.setTimeout(function () {
+          state.speechTimer = null;
+          if (!state.destroyed) speakQuestion();
+        }, 420);
+      } else {
+        speakQuestion();
+      }
+      scheduleAutoRepeat();
+    }
+
+    function showHint(announce) {
+      if (!state.current) return;
+      var correct = state.current.options.filter(function (opt) {
+        return opt.correct;
+      })[0];
+      if (!correct) return;
+
+      var button = state.buttons.find(function (node) {
+        return node.dataset.id === String(correct.id);
+      });
+      if (button) {
+        button.classList.remove("is-dimmed");
+        button.classList.add("is-hint");
+      }
+
+      if (announce !== false) {
+        var text =
+          (config.hintText && config.hintText(correct)) ||
+          Util.pick(PHRASES.hint) + " " + (correct.label ? "Es " + correct.label + "." : "");
+        EJ.Mascot.say(text);
+      }
+
+      if (config.onHint) config.onHint(correct, button);
+    }
+
+    function successMessage(opt) {
+      var base = (config.successText && config.successText(opt)) || Util.pick(PHRASES.correct);
+      return base;
+    }
+
+    function handleCorrect(opt, button) {
+      state.locked = true;
+      var delay = config.advanceDelay || settings().answerDelay || 1600;
+
+      state.buttons.forEach(function (node) {
+        node.disabled = true;
+        if (node !== button) node.classList.add("is-dimmed");
+      });
+      button.classList.remove("is-hint");
+      button.classList.add("is-correct");
+      if (!Util.reducedMotion()) {
+        button.classList.add("anim-correct");
+      }
+      button.setAttribute("aria-pressed", "true");
+
+      state.streak = Math.min(5, state.streak + 1);
+      renderDots();
+
+      EJ.Audio.correct();
+      EJ.State.recordCorrect(config.gameId, config.category || null, opt.id);
+      EJ.Rewards.addStar(config.gameId, { element: button });
+
+      var message = successMessage(opt);
+      EJ.Mascot.say(message, { mood: "happy" });
+
+      if (config.onCorrect) {
+        try {
+          config.onCorrect(opt, button, state.current);
+        } catch (error) {
+          console.error("[motor] onCorrect", error);
+        }
+      }
+
+      var advance = function () {
+        if (state.destroyed) return;
+        if (EJ.Rewards.isCelebrating && EJ.Rewards.isCelebrating()) {
+          setTimer(advance, 700);
+          return;
+        }
+        nextRound();
+      };
+      setTimer(advance, delay);
+    }
+
+    function handleWrong(opt, button) {
+      if (state.cooldown) return;
+      state.cooldown = true;
+      state.errors += 1;
+      button.classList.add("is-wrong");
+      EJ.Audio.click();
+      window.setTimeout(function () {
+        button.classList.remove("is-wrong");
+      }, 560);
+      window.setTimeout(function () {
+        state.cooldown = false;
+      }, 480);
+
+      var message = Util.pick(PHRASES.wrong);
+      if (settings().visualHints !== false && state.errors >= (settings().errorsBeforeHint || 2)) {
+        window.setTimeout(function () {
+          showHint(true);
+        }, 620);
+      } else {
+        EJ.Mascot.say(message);
+      }
+
+      if (config.onWrong) {
+        try {
+          config.onWrong(opt, button, state.current);
+        } catch (error) {
+          console.error("[motor] onWrong", error);
+        }
+      }
+    }
+
+    function handleAnswer(button, opt) {
+      if (state.destroyed || state.paused || state.locked) return;
+      if (opt.correct) handleCorrect(opt, button);
+      else handleWrong(opt, button);
+    }
+
+    function repeat() {
+      if (!state.current) return;
+      speakQuestion();
+    }
+
+    var instance = {
+      gameId: config.gameId,
+      start: function () {
+        nextRound();
+        return instance;
+      },
+      nextRound: nextRound,
+      handleAnswer: function (id) {
+        var opt = state.current
+          ? state.current.options.filter(function (o) {
+              return String(o.id) === String(id);
+            })[0]
+          : null;
+        if (!opt) return;
+        var button = state.buttons.find(function (node) {
+          return node.dataset.id === String(id);
+        });
+        if (button) handleAnswer(button, opt);
+      },
+      showHint: function () {
+        showHint(true);
+      },
+      repeat: repeat,
+      pause: function () {
+        state.paused = true;
+        clearTimers();
+        EJ.Speech.stop();
+      },
+      resume: function () {
+        state.paused = false;
+        repeat();
+        scheduleAutoRepeat();
+      },
+      destroy: function () {
+        if (state.destroyed) return;
+        state.destroyed = true;
+        clearTimers();
+        EJ.Speech.stop();
+        root.remove();
+        if (config.onDestroy) config.onDestroy();
+      },
+      getCurrent: function () {
+        return state.current;
+      }
+    };
+
+    return instance;
+  }
+
+  EJ.Util = Util;
+  EJ.PHRASES = PHRASES;
+  EJ.Engine = {
+    createQuiz: createQuiz,
+    reducedMotion: Util.reducedMotion
+  };
+  EJ.Games = Games;
+  EJ.gameList = gameList;
+  EJ.registerGame = registerGame;
+})();

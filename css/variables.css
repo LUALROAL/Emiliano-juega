@@ -1,0 +1,69 @@
+/* ==========================================================================
+   variables.css — Identidad visual de "Emiliano juega"
+   ========================================================================== */
+
+:root {
+  /* Paleta infantil */
+  --c-red: #F44336;
+  --c-red-deep: #C7382D;
+  --c-blue: #2196F3;
+  --c-blue-deep: #1568AD;
+  --c-yellow: #FFEB3B;
+  --c-yellow-deep: #E0C200;
+  --c-green: #4CAF50;
+  --c-green-deep: #357F39;
+  --c-orange: #FF9800;
+  --c-orange-deep: #C97400;
+  --c-purple: #9C27B0;
+  --c-purple-deep: #6E1B7D;
+  --c-pink: #F48FB1;
+  --c-pink-deep: #C05F80;
+  --c-teal: #00BCD4;
+  --c-teal-deep: #007E8F;
+  --c-brown: #8D6E63;
+  --c-white: #FFFFFF;
+  --c-black: #2E2E3A;
+
+  /* Tinta y superficies */
+  --ink: #22375A;
+  --ink-soft: #566B8C;
+  --ink-faint: #8B9CB8;
+  --paper: #FFF9F0;
+  --card: #FFFFFF;
+
+  /* Fondos pastel por juego */
+  --bg-welcome-a: #FFF3DC;
+  --bg-welcome-b: #DDF2FF;
+  --bg-welcome-c: #FFE7F1;
+
+  /* Formas */
+  --r-sm: 14px;
+  --r-md: 22px;
+  --r-lg: 30px;
+  --r-xl: 40px;
+  --r-pill: 999px;
+
+  /* Bordes y sombras tipo juguete */
+  --border-w: 4px;
+  --border-w-thick: 6px;
+  --shadow-toy: 0 8px 0 rgba(34, 55, 90, 0.22), 0 16px 28px rgba(34, 55, 90, 0.16);
+  --shadow-toy-sm: 0 5px 0 rgba(34, 55, 90, 0.2), 0 10px 18px rgba(34, 55, 90, 0.12);
+  --shadow-soft: 0 12px 30px rgba(34, 55, 90, 0.14);
+  --shadow-inset: inset 0 -6px 0 rgba(0, 0, 0, 0.1);
+
+  /* Tipografía */
+  --font-toy: "Comic Sans MS", "Chalkboard SE", "Segoe UI Rounded", "Trebuchet MS", system-ui, sans-serif;
+  --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* Medidas fluidas */
+  --topbar-h: clamp(64px, 9vh, 96px);
+  --gap: clamp(10px, 1.6vw, 22px);
+  --page-pad: clamp(12px, 2.2vw, 32px);
+
+  /* Animación */
+  --ease-toy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Escala global de botones infantiles (accesibilidad) */
+  --btn-scale: 1;
+}

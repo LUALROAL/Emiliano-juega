@@ -1,0 +1,855 @@
+/* ==========================================================================
+   games.css — Componentes compartidos por los juegos
+   ========================================================================== */
+
+/* ------------------------------------------------------------------- Quiz base */
+.ej-quiz {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vh, 18px);
+  min-height: 0;
+  width: 100%;
+  position: relative;
+}
+
+.ej-quiz__head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.8vh, 10px);
+  text-align: center;
+  padding-top: clamp(2px, 0.8vh, 10px);
+}
+
+.ej-quiz__prompt {
+  font-size: clamp(1.5rem, 3.4vw, 2.9rem);
+  line-height: 1.05;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 22ch;
+}
+
+.ej-quiz__sub {
+  font-family: var(--font-ui);
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+
+.ej-quiz__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 1vw, 14px);
+  padding: clamp(4px, 1vh, 12px) 0;
+}
+
+.ej-quiz__visual svg {
+  width: clamp(52px, 10vh, 120px);
+  height: clamp(52px, 10vh, 120px);
+  transition: transform 0.3s var(--ease-toy), filter 0.3s;
+}
+
+.ej-quiz__visual .is-counted {
+  transform: scale(1.14) translateY(-6px);
+  filter: drop-shadow(0 0 12px rgba(255, 193, 7, 0.9));
+}
+
+.ej-options {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+  gap: clamp(10px, 1.6vw, 24px);
+  min-height: 0;
+  width: 100%;
+  padding: clamp(2px, 1vh, 10px) 2px;
+}
+
+.ej-options[data-count="1"] { --cols: 1; }
+.ej-options[data-count="2"] {
+  max-width: min(100%, 1180px);
+  max-height: 62vh;
+  margin: auto;
+}
+.ej-options[data-count="3"] {
+  max-height: 62vh;
+}
+.ej-options[data-count="2"] { --cols: 2; }
+.ej-options[data-count="3"] { --cols: 3; }
+.ej-options[data-count="4"] { --cols: 2; }
+
+.ej-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25em;
+  min-height: clamp(110px, 18vh, 250px);
+  min-width: 0;
+  padding: clamp(8px, 1.2vw, 18px);
+  border-radius: clamp(22px, 2.6vw, 40px);
+  border: var(--border-w-thick) solid var(--ink);
+  background: var(--opt-bg, #fff);
+  color: var(--opt-ink, #fff);
+  box-shadow: var(--shadow-toy);
+  transition: transform 0.16s var(--ease-toy), box-shadow 0.16s var(--ease-toy), filter 0.2s;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ej-option::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 46%);
+  pointer-events: none;
+}
+
+.ej-option:hover:not(.is-dimmed) {
+  transform: translateY(-5px) scale(1.02);
+  filter: brightness(1.04);
+}
+
+.ej-option:active {
+  transform: translateY(4px) scale(0.98);
+  box-shadow: 0 3px 0 rgba(34, 55, 90, 0.25);
+}
+
+.ej-option:disabled {
+  pointer-events: none;
+}
+
+.ej-option__label {
+  font-size: clamp(1.4rem, 3.2vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+  position: relative;
+  z-index: 1;
+}
+
+.ej-option--light .ej-option__label {
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+
+.ej-option__art {
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.ej-option__art svg {
+  width: auto;
+  height: 100%;
+  max-height: clamp(80px, 23vh, 250px);
+  max-width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px rgba(24, 40, 70, 0.18));
+}
+
+.ej-options[data-count="2"] .ej-option__label {
+  font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+}
+
+.ej-option--animal .ej-option__label {
+  font-size: clamp(1rem, 1.8vw, 1.6rem);
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.ej-option__badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  font-size: 1.2rem;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.25s var(--ease-toy);
+}
+
+.ej-option.is-correct .ej-option__badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ej-option.is-correct {
+  animation: ej-correct-glow 0.9s var(--ease-soft) 2, ej-bounce 0.6s var(--ease-toy);
+  z-index: 3;
+}
+
+.ej-option.is-hint {
+  animation: ej-hint-glow 1.3s var(--ease-soft) infinite;
+  z-index: 2;
+}
+
+.ej-option.is-wrong {
+  animation: ej-shake-happy 0.5s var(--ease-toy);
+}
+
+.ej-option.is-dimmed {
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+.ej-option.is-free {
+  cursor: pointer;
+}
+
+/* Estrellas posicionadas por JS (rewards) */
+.ej-option .ej-option__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ------------------------------------------------------------- Escenario libre */
+.ej-stage-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.6vh, 20px);
+  width: 100%;
+  min-height: 0;
+  text-align: center;
+}
+
+.ej-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  border: 2px solid rgba(34, 55, 90, 0.18);
+  background: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.ej-chip--count {
+  background: #FFF4C2;
+  border-color: #E5B900;
+  color: #6B5300;
+}
+
+.ej-play-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ej-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  border: 3px solid var(--ink);
+  background: #fff;
+  box-shadow: var(--shadow-toy-sm);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform 0.14s var(--ease-toy), background-color 0.16s;
+  touch-action: manipulation;
+}
+
+.ej-mini-btn:hover {
+  transform: translateY(-2px);
+  background: #FFFDF2;
+}
+
+.ej-mini-btn:active {
+  transform: translateY(2px) scale(0.98);
+}
+
+.ej-mini-btn.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ej-mini-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+/* ------------------------------------------------------------------ Burbujas */
+.ej-bubble-field {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.ej-bubble-item {
+  position: absolute;
+  width: var(--size, 130px);
+  height: var(--size, 130px);
+  margin: calc(var(--size, 130px) / -2) 0 0 calc(var(--size, 130px) / -2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, rgba(255, 255, 255, 0.28) 10% 22%, transparent 23%),
+    radial-gradient(circle at 70% 78%, rgba(255, 255, 255, 0.28) 0 12%, transparent 13%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.12) 0 52%, rgba(255, 255, 255, 0.5) 68%, rgba(255, 255, 255, 0.16) 76%, transparent 78%),
+    var(--bubble-color, rgba(33, 150, 243, 0.62));
+  border: 4px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 12px 26px rgba(30, 70, 120, 0.2), inset -6px -10px 18px rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  animation: ej-bubble-in 0.6s var(--ease-toy) both, ej-idle-bob 4.6s var(--ease-soft) infinite;
+  animation-delay: 0s, var(--bob-delay, 0.4s);
+  will-change: transform, opacity;
+  touch-action: manipulation;
+}
+
+.ej-bubble-item::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 20%;
+  width: 26%;
+  height: 20%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  filter: blur(1px);
+  transform: rotate(-24deg);
+}
+
+.ej-bubble-item.is-popping {
+  animation: ej-bubble-pop 0.36s var(--ease-soft) forwards;
+  pointer-events: none;
+}
+
+@keyframes ej-bubble-in {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ------------------------------------------------------------------- Globos */
+.ej-balloon-field {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #DCF3FF 0%, #EAF7FF 60%, #FFF6DC 100%);
+}
+
+.ej-balloon-item {
+  position: absolute;
+  bottom: -30vh;
+  width: var(--size, 120px);
+  aspect-ratio: 0.78;
+  cursor: pointer;
+  animation: ej-balloon-float var(--dur, 16s) linear forwards;
+  will-change: transform;
+  touch-action: manipulation;
+}
+
+.ej-balloon-item svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 10px rgba(30, 70, 120, 0.18));
+}
+
+.ej-balloon-item.is-static {
+  animation: none !important;
+  bottom: auto;
+}
+
+.ej-balloon-item.is-popping {
+  animation: ej-bubble-pop 0.3s var(--ease-soft) forwards;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ Memoria */
+.ej-memory-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--mcols, 2), clamp(150px, 30vh, 400px));
+  grid-auto-rows: auto;
+  gap: clamp(10px, 1.8vw, 24px);
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+  min-height: 0;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.ej-memory-card {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: clamp(18px, 2vw, 30px);
+  perspective: 900px;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+.ej-memory-card__inner {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease-soft);
+}
+
+.ej-memory-card.is-open .ej-memory-card__inner {
+  transform: rotateY(180deg);
+}
+
+.ej-memory-card__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  border: var(--border-w-thick) solid var(--ink);
+  box-shadow: var(--shadow-toy-sm);
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.ej-memory-card__face--back {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.5) 0 12%, transparent 13%),
+    linear-gradient(160deg, #8FD3FF, #4EA8F0);
+}
+
+.ej-memory-card__face--back svg {
+  width: 46%;
+  height: 46%;
+  opacity: 0.9;
+}
+
+.ej-memory-card__face--front {
+  transform: rotateY(180deg);
+  background: #fff;
+  padding: 6%;
+}
+
+.ej-memory-card__face--front svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ej-memory-card.is-matched .ej-memory-card__inner {
+  animation: ej-correct-glow 0.9s var(--ease-soft) 2;
+  box-shadow: 0 0 0 6px rgba(76, 175, 80, 0.45);
+  border-radius: inherit;
+}
+
+.ej-memory-card.is-matched {
+  pointer-events: none;
+}
+
+.ej-memory-card.is-matched .ej-memory-card__face--front {
+  background: #EAFBEA;
+}
+
+/* ------------------------------------------------------------------- Piano */
+.ej-piano-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 16px);
+  width: 100%;
+  min-height: 0;
+}
+
+.ej-piano {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(6px, 0.8vw, 12px);
+  width: 100%;
+  flex: 0 0 auto;
+  height: clamp(200px, 46vh, 420px);
+  padding: 0 4px 6px;
+}
+
+.ej-key {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-radius: 20px 20px 26px 26px;
+  border: var(--border-w-thick) solid var(--ink);
+  background: linear-gradient(180deg, var(--key-color, #FFC107) 0%, var(--key-color-deep, #E0A800) 100%);
+  box-shadow: var(--shadow-toy), inset 0 -10px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.1s var(--ease-toy), box-shadow 0.12s, filter 0.15s;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+.ej-key::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 0 0 14px 14px;
+}
+
+.ej-key.is-down,
+.ej-key:active {
+  transform: translateY(6px) scaleY(0.985);
+  filter: brightness(1.18);
+  box-shadow: 0 2px 0 rgba(34, 55, 90, 0.28), inset 0 -4px 0 rgba(0, 0, 0, 0.1);
+}
+
+.ej-key__note {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.ej-key__spark {
+  position: absolute;
+  top: 12%;
+  font-size: 1.6rem;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.3s var(--ease-toy);
+}
+
+.ej-key.is-down .ej-key__spark {
+  opacity: 1;
+  transform: scale(1.1) translateY(-6px);
+}
+
+.ej-key.is-tip {
+  animation: ej-pulse 1.1s var(--ease-soft) infinite;
+  outline: 4px dashed rgba(255, 255, 255, 0.9);
+  outline-offset: -12px;
+}
+
+/* ------------------------------------------------------------------ Dibujo */
+.ej-draw {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vh, 14px);
+  min-height: 0;
+  width: 100%;
+}
+
+.ej-draw__canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 26px;
+  border: var(--border-w-thick) solid var(--ink);
+  background: #fff;
+  box-shadow: var(--shadow-toy-sm);
+  overflow: hidden;
+}
+
+.ej-draw__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ej-draw__stamp-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ej-draw__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1vw, 12px);
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 4px;
+}
+
+.ej-paint-swatch {
+  width: clamp(38px, 4vw, 54px);
+  height: clamp(38px, 4vw, 54px);
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: var(--paint, #F44336);
+  box-shadow: 0 4px 0 rgba(34, 55, 90, 0.2);
+  transition: transform 0.14s var(--ease-toy), outline-color 0.15s;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  touch-action: manipulation;
+}
+
+.ej-paint-swatch:hover {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.ej-paint-swatch.is-active {
+  outline-color: var(--ink);
+  transform: scale(1.1);
+}
+
+.ej-paint-tool {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 4.4vw, 56px);
+  height: clamp(42px, 4.4vw, 56px);
+  border-radius: 16px;
+  border: 3px solid var(--ink);
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(34, 55, 90, 0.2);
+  font-size: 1.2rem;
+  transition: transform 0.14s var(--ease-toy), background-color 0.15s;
+  touch-action: manipulation;
+}
+
+.ej-paint-tool:hover {
+  transform: translateY(-3px);
+}
+
+.ej-paint-tool.is-active {
+  background: var(--c-yellow);
+}
+
+/* -------------------------------------------------------------- Juego libre */
+.ej-free-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(110px, 14vw, 180px), 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+  width: 100%;
+  min-height: 0;
+  align-content: center;
+  padding: 4px;
+}
+
+.ej-free-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ej-free-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ej-free-grid--three,
+.ej-free-grid--four {
+  grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+
+.ej-free-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(96px, 17vh, 170px);
+  padding: 10px;
+  border-radius: 26px;
+  border: var(--border-w-thick) solid var(--ink);
+  background: var(--tile-bg, #fff);
+  box-shadow: var(--shadow-toy-sm);
+  transition: transform 0.15s var(--ease-toy), filter 0.2s;
+  touch-action: manipulation;
+  overflow: hidden;
+}
+
+.ej-free-tile:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  filter: brightness(1.05);
+}
+
+.ej-free-tile:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+.ej-free-tile svg {
+  width: auto;
+  height: 100%;
+  max-height: clamp(80px, 18vh, 190px);
+  max-width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 5px 4px rgba(24, 40, 70, 0.16));
+}
+
+.ej-free-tile__label {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ Grande/pequeño */
+.ej-size-option {
+  min-height: clamp(150px, 30vh, 330px);
+}
+
+.ej-size-option .ej-option__art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+/* Indicador de progreso de ronda */
+.ej-round-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.ej-round-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(34, 55, 90, 0.18);
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.ej-round-dot.is-done {
+  background: var(--c-green);
+  transform: scale(1.15);
+}
+
+/* Caja de instrucción visual para adultos/teclado */
+.ej-visual-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* --------------------------------------------------------- Juego de colores */
+.ej-colors-game {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  width: 100%;
+}
+
+.ej-colors-game__body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.ej-colors-game__body > .ej-quiz {
+  flex: 1 1 auto;
+}
+
+.ej-colors-toolbar {
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ej-color-free {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 18px);
+  min-height: 0;
+  width: 100%;
+  padding: 4px;
+}
+
+.ej-color-free__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 6px;
+  border-radius: clamp(18px, 2.2vw, 32px);
+  border: var(--border-w-thick) solid var(--ink);
+  background: var(--opt-bg, #fff);
+  color: var(--opt-ink, #fff);
+  box-shadow: var(--shadow-toy-sm);
+  transition: transform 0.15s var(--ease-toy), filter 0.18s;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.ej-color-free__btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 48%);
+  pointer-events: none;
+}
+
+.ej-color-free__btn:hover {
+  transform: translateY(-4px) scale(1.03);
+  filter: brightness(1.05);
+}
+
+.ej-color-free__btn:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+.ej-color-free__btn .ej-option__label {
+  font-size: clamp(0.9rem, 1.7vw, 1.5rem);
+  position: relative;
+  z-index: 1;
+}
