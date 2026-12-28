@@ -628,6 +628,7 @@ Todo vive en `localStorage`, en tres claves con nombre versionado:
 
 **Responsive**
 - 1920×1080, 1440×900 y 1366×768 sin botones cortados ni scroll innecesario.
+- En el celular, la granja de Animales entra completa: 3 columnas y, si no alcanza el alto, la grilla scrollea en vez de recortarse.
 - Prueba también en ventana angosta y en horizontal de celular.
 
 ---
