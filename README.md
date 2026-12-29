@@ -72,7 +72,8 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 - Un acierto hace saltar el botón, ilumina la respuesta, **agranda la opción elegida** y muestra estrellas.
 - La ronda **no avanza hasta que terminan la voz y el sonido** del animal. Recién ahí pasa a la siguiente pregunta, con un mínimo de espera configurable y un tope de seguridad de 12 segundos.
 - Un error **no** hace sonidos feos, **no** quita estrellas y **no** muestra cruces rojas. La mascota dice algo amable y, después de algunos intentos, se resalta suavemente la respuesta correcta.
-- Cada 5 estrellas hay una celebración especial con confeti y el elefante bailando.
+- Cada 100 estrellas hay una celebración especial: modal, elefante bailando y confeti a montones.
+- Aparte, cada 3 estrellas sale un puñado de confeti suelto que **no** abre ningún modal ni frena la ronda.
 - No hay vidas, tiempos límite, rankings ni puntajes negativos.
 
 ### Detalle por juego

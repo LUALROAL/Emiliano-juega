@@ -14,6 +14,14 @@
 
   var CONFETTI_COLORS = ["#F44336", "#2196F3", "#FFEB3B", "#4CAF50", "#FF9800", "#9C27B0", "#F48FB1", "#00BCD4"];
 
+  /* Cada cuántas estrellas sale la celebración grande: modal, elefante
+     bailando y confeti a montones. Interrumpe el juego, así que va bien
+     espaciada. */
+  var CELEBRATION_EVERY = 100;
+
+  /* Confeti suelto: no abre modal ni frena la ronda, sólo adorna el acierto. */
+  var CONFETTI_EVERY = 3;
+
   function settings() {
     return (EJ.State && EJ.State.settings) || {};
   }
@@ -135,7 +143,11 @@
     if (milestoneLock) return;
     milestoneLock = true;
 
-    var starCount = stars || Math.max(5, Math.floor((progress().totalStars || 5) / 5) * 5);
+    var totalAhora = progress().totalStars || CELEBRATION_EVERY;
+    var starCount = stars || Math.max(
+      CELEBRATION_EVERY,
+      Math.floor(totalAhora / CELEBRATION_EVERY) * CELEBRATION_EVERY
+    );
     var title = document.getElementById("celebrationTitle");
     var text = document.getElementById("celebrationText");
     var starsBox = document.getElementById("celebrationStars");
@@ -188,10 +200,10 @@
 
     var s = settings();
     if (!opts.silent && s.confettiEnabled && !motionReduced() && !s.disableParticles) {
-      if (total % 3 === 0) confetti(22);
+      if (total % CONFETTI_EVERY === 0) confetti(22);
     }
 
-    var milestone = Math.floor(total / 5) * 5;
+    var milestone = Math.floor(total / CELEBRATION_EVERY) * CELEBRATION_EVERY;
     var celebrated = progress().celebratedAt || 0;
     if (milestone > 0 && milestone > celebrated && total > previousTotal) {
       EJ.State.markCelebrated(milestone);
