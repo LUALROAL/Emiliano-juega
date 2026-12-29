@@ -24,13 +24,14 @@
     { id: "count", label: "Conteo", aria: "Modo conteo: cuenta los globos que atrapas" }
   ];
 
-  var FREE_PHRASES = [
-    "¡Pop! ¡Muy bien!",
-    "¡Atrapaste uno! ¡Bravo!",
-    "¡Pop! ¡Qué divertido!",
-    "¡Otro globo! ¡Pop!",
-    "¡Pop! ¡Fantástico!"
+  var COUNT_WORDS = [
+    "cero", "uno", "dos", "tres", "cuatro", "cinco",
+    "seis", "siete", "ocho", "nueve", "diez"
   ];
+
+  function countWord(n) {
+    return COUNT_WORDS[n] || String(n);
+  }
 
   var MAX_BALLOONS = 5;
   var POP_MS = 320;
@@ -40,6 +41,10 @@
   var target = null;
   var pops = 0;
   var colorCorrect = 0;
+  /* El mp3 de "inflando globos" dura 3,3 s: si sonara en cada aparición
+     sería un drone. Lo dejamos sonar como máximo cada 7 s. */
+  var lastAppearSound = 0;
+  var APPEAR_SOUND_MS = 7000;
 
   var fieldEl = null;
   var wrapEl = null;
@@ -213,6 +218,14 @@
       }, remaining);
     }
 
+    // Globos inflándose: el mp3 dura 3,3 s, así que suena con throttle.
+    if (Date.now() - lastAppearSound > APPEAR_SOUND_MS) {
+      lastAppearSound = Date.now();
+      if (EJ.Assets && typeof EJ.Assets.playSound === "function") {
+        EJ.Assets.playSound("balloons", "inflando-globos", null, { overlap: false });
+      }
+    }
+
     return balloon;
   }
 
@@ -336,7 +349,7 @@
       return "Atrapa el globo " + lower(target.name) + ". Toca el que quieras.";
     }
     if (mode === "count") return "Atrapa globos y contamos juntos.";
-    return "Atrapa los globos que quieras. ¡Pop!";
+    return "Atrapa los globos que quieras.";
   }
 
   function speakIntro() {
@@ -375,7 +388,14 @@
 
     balloon.el.classList.add("is-popping");
     balloon.el.setAttribute("aria-disabled", "true");
-    EJ.Audio.balloon();
+    // Sonido real del globo; si falta el archivo, cae al sintetizado.
+    if (EJ.Assets && typeof EJ.Assets.playSound === "function") {
+      EJ.Assets.playSound("balloons", "estallando-globos", function () {
+        EJ.Audio.balloon();
+      }, { overlap: true });
+    } else {
+      EJ.Audio.balloon();
+    }
     EJ.Rewards.confetti(18);
     EJ.Rewards.sparkleAt(balloon.el, 8);
 
@@ -396,11 +416,9 @@
       phrase = "¡Muy bien! Es el globo " + lower(balloon.color.name) + ".";
     } else {
       if (pops % 5 === 0) EJ.Rewards.addStar("balloons", { element: balloon.el });
-      if (mode === "count") {
-        phrase = pops === 1 ? "¡Pop! Un globo." : "¡Pop! Van " + pops + " globos.";
-      } else {
-        phrase = Util.pick(FREE_PHRASES);
-      }
+      // En conteo se dice sólo el número; en libre no se habla,
+      // el sonido real del globo ya cuenta lo que pasó.
+      phrase = mode === "count" ? countWord(pops) : "";
     }
 
     if (goalReached) {
@@ -418,7 +436,7 @@
         setTimer(speakIntro, 700);
       }, 1800);
     } else {
-      EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
+      if (phrase) EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
     }
 
     setTimer(function () {
@@ -475,6 +493,9 @@
     mode = next;
     target = null;
     colorCorrect = 0;
+    // El contador vuelve a cero al cambiar de modo: antes seguía con los
+    // globos de la actividad anterior.
+    pops = 0;
     EJ.Audio.swoosh();
     resetField();
     refreshModeButtons();
@@ -543,6 +564,7 @@
       playing = true;
       wobbleRaf = null;
       wobbleBalloon = null;
+      lastAppearSound = 0;
 
       Util.clear(stage);
 

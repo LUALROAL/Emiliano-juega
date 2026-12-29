@@ -20,7 +20,7 @@ No hace falta instalar nada, ni npm, ni Node.js, ni un servidor local.
 
 - La aplicación funciona desde `file://`.
 - La voz usa las voces instaladas en el sistema. Si no hay ninguna voz en español, la app sigue funcionando igual con las instrucciones en pantalla.
-- Los sonidos y la música se generan con Web Audio API: no se descarga ningún archivo.
+- La música y la mayoría de los efectos se generan con Web Audio API. Los sonidos de animales, burbujas y globos son MP3 locales incluidos en el proyecto: no se descarga nada de internet.
 - La primera interacción con la página habilita el audio y la voz, por una política de los navegadores.
 
 ### Pantalla completa
@@ -90,6 +90,7 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 - **Encuentra el animal**: “¿Dónde está el gato?”.
 - **El sonido**: suena el animal y hay que tocar cuál es; la pregunta es “¿Quién hace este sonido?”.
 - **Granja**: todos los animales se pueden tocar para escuchar su nombre y su sonido.
+- **La narradora no imita sonidos**: dice sólo el nombre (“Este es el gato.”, “¡Muy bien! Es la vaca.”). El sonido lo pone el mp3. La onomatopeya escrita sigue en el `aria-label` de las tarjetas, para lectores de pantalla.
 - **Fotos y sonidos reales**: si existe `assets/images/animals/<id>.jpg` se muestra la foto; si no, el SVG de siempre. Lo mismo con `assets/sounds/animals/<id>.mp3`: si está, suena el animal; si falta, la onomatopeya la narra la voz del sistema. Se pueden agregar de a uno sin romper nada.
 
 **Números**
@@ -110,11 +111,17 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 **Burbujas**
 - Burbujas de 100 a 180 px que flotan despacio. Hasta 9 a la vez.
 - Modos **Libre**, **Colores** y **Conteo**.
+- **Sonido real**: al explotar suena `assets/sounds/Burbujas/burbuja-estallando.mp3` (se puede superponer: hasta 4 a la vez). Cuando aparece una burbuja, cada 9 segundos como máximo, suena `burbujas-apareciendo.mp3`. Si falta un archivo, vuelve el “pop” sintetizado.
+- **La voz** ya no imita el sonido. En **Libre** no habla al explotar: alcanza con el efecto real. En **Colores** felicita el color (“¡Era la burbuja roja!”). En **Conteo** dice sólo el número: “uno”, “dos”, “tres”…
+- El contador vuelve a **cero** al cambiar de modo.
 - En modo colores, si toca otra burbuja no hay castigo: la mascota nombra el color y vuelve a pedir el correcto.
 
 **Globos**
 - Globos grandes que suben lentamente. Al tocarlos explotan con confeti.
 - Modos **Libre**, **Colores** y **Conteo**.
+- **Sonido real**: al reventar suena `assets/sounds/Globos/estallando-globos.mp3` (hasta 4 superpuestos) y al aparecer un globo, cada 7 segundos como máximo, suena `inflando-globos.mp3`. Si falta un archivo, vuelve el estallido sintetizado.
+- **La voz** ya no imita el sonido. En **Libre** no habla al reventar. En **Colores** felicita el color. En **Conteo** dice sólo el número: “uno”, “dos”, “tres”…
+- El contador vuelve a **cero** al cambiar de modo.
 - Si un globo se va de la pantalla no pasa nada.
 
 **Parejas**
@@ -426,7 +433,25 @@ Reglas:
 - El audio se desbloquea con la primera interacción del usuario.
 - La música de fondo es opcional y está apagada por defecto.
 
-**Si querés usar archivos de audio propios:** guardalos en `assets/sounds/` y reproducilos con `new Audio("assets/sounds/nombre.mp3")`. Al abrir con `file://` funcionan, pero conviene mantener la síntesis actual para no depender de archivos ni de formatos.
+**Si querés usar archivos de audio propios:** guardalos en `assets/sounds/` y
+reproducilos con `new Audio("assets/sounds/nombre.mp3")`. Al abrir con
+`file://` funcionan, pero conviene mantener la síntesis actual para no depender
+de archivos ni de formatos.
+
+Los efectos de Burbujas y Globos **ya usan archivos reales** a través de
+`EJ.Assets`, que es la vía recomendada:
+
+```js
+// Un audio por vez (lo de siempre).
+EJ.Assets.playSound("animals", "gato", onFail);
+
+// Efecto corto en ráfaga: no corta el anterior y tope de 4 a la vez.
+EJ.Assets.playSound("bubbles", "burbuja-estallando", onFail, { overlap: true });
+```
+
+Las carpetas están en `EJ.Assets.SOUNDS`: `animals` → `assets/sounds/animals/`,
+`bubbles` → `assets/sounds/Burbujas/`, `balloons` → `assets/sounds/Globos/`.
+**Ojo con las mayúsculas:** en GitHub Pages las rutas distinguen mayúsculas.
 
 ---
 
@@ -522,12 +547,15 @@ Juegos/
     │   ├── coloring/       8 PNG   (opcional)
     │   └── decoration/     Fondo, og, favicon (opcional)
     └── sounds/
-        └── animals/       16 MP3   (ya incluidos)
+        ├── animals/       16 MP3   (ya incluidos)
+        ├── Burbujas/       2 MP3   (burbuja-estallando, burbujas-apareciendo)
+        └── Globos/         2 MP3   (estallando-globos, inflando-globos)
 ```
 
 La carpeta `assets/` **ya tiene las fotos y los sonidos de los 16 animales**
-(optimizados a 600 × 600 y pocos KB por archivo), pero sigue siendo
-opcional: si un archivo falta, la app usa su versión vectorial y la voz.
+(optimizados a 600 × 600 y pocos KB por archivo) y los **4 efectos de Burbujas
+y Globos**, pero sigue siendo opcional: si un archivo falta, la app usa su
+versión vectorial y la voz.
 
 Si querés agregar imágenes o sonidos reales, la estructura y los nombres
 exactos de archivo están documentados en `assets/_LEEME.md` y en
@@ -602,7 +630,7 @@ Todo vive en `localStorage`, en cuatro claves con nombre versionado:
 
 **Animales**
 - Cada nombre coincide con su ilustración.
-- El modo sonido pregunta con la onomatopeya correcta.
+- El modo sonido pregunta “¿Quién hace este sonido?” y la narradora **no** dice la onomatopeya: la pone el mp3.
 - La granja responde al primer clic.
 
 **Números**
@@ -646,6 +674,7 @@ Todo vive en `localStorage`, en cuatro claves con nombre versionado:
 - En algunos navegadores, `localStorage` puede estar restringido al abrir archivos locales; en ese caso la app avisa y usa memoria durante la sesión.
 - La pantalla completa y el audio necesitan una interacción previa del usuario (política del navegador).
 - Si falta el mp3 de un animal, la onomatopeya la narra la voz del sistema (no es una grabación).
+- Si falta el mp3 de burbujas o globos, vuelve el efecto sintetizado. Los ambientes de “aparecer” no tienen respaldo: si faltan, no suena nada.
 
 ---
 

@@ -24,13 +24,14 @@
     { id: "count", label: "Conteo", aria: "Modo conteo: cuenta las burbujas que explotas" }
   ];
 
-  var FREE_PHRASES = [
-    "¡Pop! ¡Muy bien!",
-    "¡Pop! ¡Qué divertido!",
-    "¡Pop! ¡Bravo!",
-    "¡Otra burbuja! ¡Pop!",
-    "¡Pop! ¡Fantástico!"
+  var COUNT_WORDS = [
+    "cero", "uno", "dos", "tres", "cuatro", "cinco",
+    "seis", "siete", "ocho", "nueve", "diez"
   ];
+
+  function countWord(n) {
+    return COUNT_WORDS[n] || String(n);
+  }
 
   var MAX_BUBBLES = 9;
   var POP_MS = 380;
@@ -41,6 +42,10 @@
   var mode = "free";
   var target = null;
   var pops = 0;
+  /* El mp3 de "burbujas apareciendo" dura 5,5 s: si sonara en cada
+     aparición sería un drone. Lo dejamos sonar como máximo cada 9 s. */
+  var lastAppearSound = 0;
+  var APPEAR_SOUND_MS = 9000;
 
   var fieldEl = null;
   var wrapEl = null;
@@ -192,6 +197,15 @@
 
     fieldEl.appendChild(el);
     bubbles.push(bubble);
+
+    // Burbujas apareciendo: el mp3 dura 5,5 s, así que suena con throttle.
+    if (Date.now() - lastAppearSound > APPEAR_SOUND_MS) {
+      lastAppearSound = Date.now();
+      if (EJ.Assets && typeof EJ.Assets.playSound === "function") {
+        EJ.Assets.playSound("bubbles", "burbujas-apareciendo", null, { overlap: false });
+      }
+    }
+
     return bubble;
   }
 
@@ -282,7 +296,7 @@
       return "Explota la burbuja " + lower(target.fem) + ". Toca las burbujas que quieras.";
     }
     if (mode === "count") return "Explota burbujas y contamos juntos.";
-    return "Explota las burbujas que quieras. ¡Pop!";
+    return "Explota las burbujas que quieras.";
   }
 
   function speakIntro() {
@@ -312,7 +326,14 @@
     removeBubble(bubble);
     bubble.el.classList.add("is-popping");
     bubble.el.setAttribute("aria-disabled", "true");
-    EJ.Audio.pop();
+    // Sonido real de la burbuja; si falta el archivo, cae al sintetizado.
+    if (EJ.Assets && typeof EJ.Assets.playSound === "function") {
+      EJ.Assets.playSound("bubbles", "burbuja-estallando", function () {
+        EJ.Audio.pop();
+      }, { overlap: true });
+    } else {
+      EJ.Audio.pop();
+    }
     EJ.Rewards.sparkleAt(bubble.el, 8);
 
     pops += 1;
@@ -322,16 +343,14 @@
     if (mode === "colors" && target) {
       EJ.Rewards.addStar("bubbles", { element: bubble.el });
       EJ.State.recordCorrect("bubbles", "colors", bubble.color.id);
-      phrase = "¡Pop! ¡Era la burbuja " + lower(bubble.color.fem) + "! ¡Muy bien!";
+      phrase = "¡Era la burbuja " + lower(bubble.color.fem) + "! ¡Muy bien!";
     } else {
       if (pops % 5 === 0) EJ.Rewards.addStar("bubbles", { element: bubble.el });
-      if (mode === "count") {
-        phrase = pops === 1 ? "¡Pop! Una burbuja." : "¡Pop! Van " + pops + " burbujas.";
-      } else {
-        phrase = Util.pick(FREE_PHRASES);
-      }
+      // En conteo se dice sólo el número; en libre no se habla,
+      // el sonido real de la burbuja ya cuenta lo que pasó.
+      phrase = mode === "count" ? countWord(pops) : "";
     }
-    EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
+    if (phrase) EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
 
     if (mode === "colors") {
       setTimer(function () {
@@ -458,6 +477,9 @@
     if (mode === next) return;
     mode = next;
     target = null;
+    // El contador vuelve a cero al cambiar de modo: antes seguía con las
+    // burbujas de la actividad anterior.
+    pops = 0;
     EJ.Audio.swoosh();
     resetField();
     refreshModeButtons();
@@ -529,6 +551,7 @@
       playing = true;
       rafId = null;
       refillClock = 0;
+      lastAppearSound = 0;
 
       Util.clear(stage);
 

@@ -14,6 +14,8 @@
   /* Audios en curso, para poder cortarlos al salir del juego. */
   var playing = [];
   var errorListenerReady = false;
+  /* Techo de efectos cortos superpuestos (los "pop" se disparan en ráfaga). */
+  var MAX_OVERLAP = 4;
 
   function settings() {
     return (EJ.State && EJ.State.settings) || {};
@@ -77,6 +79,39 @@
     playing = [];
   }
 
+  function isFinished(audio) {
+    if (!audio) return true;
+    if (audio.paused || audio.ended) return true;
+    // Si el navegador nunca avisa que terminó, igual lo damos por
+    // terminado al vencer el plazo.
+    if (audio.__ejDeadline && Date.now() > audio.__ejDeadline) return true;
+    return (
+      typeof audio.currentTime === "number" &&
+      typeof audio.duration === "number" &&
+      audio.duration > 0 &&
+      audio.currentTime >= audio.duration
+    );
+  }
+
+  /** Suelta los audios que ya terminaron: no cuentan como simultáneos. */
+  function pruneFinished() {
+    playing = playing.filter(function (item) {
+      return !isFinished(item);
+    });
+  }
+
+  /** Pausa y quita el más viejo de la lista (para respetar el techo). */
+  function dropOldest() {
+    var oldest = playing.shift();
+    if (!oldest) return;
+    try {
+      oldest.pause();
+      oldest.currentTime = 0;
+    } catch (error) {
+      /* sin acción */
+    }
+  }
+
   /* -------------------------------------------------- Respaldo de imágenes */
 
   /**
@@ -126,27 +161,20 @@
   /** ¿Hay algún mp3 sonando ahora mismo? Lo usa el motor para no pasar
    *  de ronda antes de que el animal termine de sonar. */
   function isPlaying() {
-    var now = Date.now();
     for (var i = 0; i < playing.length; i += 1) {
-      var audio = playing[i];
-      if (!audio || audio.paused || audio.ended) continue;
-      // Si el navegador nunca avisa que terminó, igual lo damos por
-      // terminado al vencer el plazo: no dejamos el juego esperando.
-      if (audio.__ejDeadline && now > audio.__ejDeadline) continue;
-      if (
-        typeof audio.currentTime === "number" &&
-        typeof audio.duration === "number" &&
-        audio.duration > 0 &&
-        audio.currentTime >= audio.duration
-      ) {
-        continue;
-      }
-      return true;
+      if (!isFinished(playing[i])) return true;
     }
     return false;
   }
 
-  function playSound(kind, id, onFail) {
+  /**
+   * Reproduce el mp3. Devuelve true si lo intentó.
+   * options.overlap === true  ->  no corta lo que ya suena (efectos cortos
+   *                               disparados en ráfaga) y se limita a
+   *                               MAX_OVERLAP audios a la vez.
+   * Sin options, el comportamiento es el de siempre: un audio por vez.
+   */
+  function playSound(kind, id, onFail, options) {
     /* Silencio pedido: no suena y NO cae a la voz. */
     if (soundsBlocked()) return false;
 
@@ -168,7 +196,13 @@
       return false;
     }
 
-    silenceOthers();
+    if (options && options.overlap === true) {
+      // Efecto de ráfaga: dejamos sonar el anterior y ponemos un techo.
+      pruneFinished();
+      while (playing.length >= MAX_OVERLAP) dropOldest();
+    } else {
+      silenceOthers();
+    }
 
     var settled = false;
     function fail() {
@@ -209,7 +243,11 @@
   var Assets = {
     /* Carpetas (rutas relativas: funcionan desde file://). */
     IMAGES: { animals: "assets/images/animals/", objects: "assets/images/objects/" },
-    SOUNDS: { animals: "assets/sounds/animals/" },
+    SOUNDS: {
+      animals: "assets/sounds/animals/",
+      bubbles: "assets/sounds/Burbujas/",
+      balloons: "assets/sounds/Globos/"
+    },
 
     /**
      * HTML de una foto con respaldo SVG. Si el archivo no existe,

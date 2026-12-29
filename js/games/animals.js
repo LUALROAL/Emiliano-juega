@@ -417,11 +417,6 @@
     return String(text).toLocaleLowerCase("es");
   }
 
-  function soundSentence(animal) {
-    var text = String(animal.sound);
-    return text.charAt(0).toUpperCase() + text.slice(1) + ".";
-  }
-
   function animalPhrase(animal) {
     return animal.article + " " + lower(animal.name);
   }
@@ -610,7 +605,7 @@
   function successText(opt) {
     var animal = animalById(opt.id);
     if (!animal) return "¡Muy bien!";
-    return "¡Muy bien! Es " + animalPhrase(animal) + ". " + soundSentence(animal);
+    return "¡Muy bien! Es " + animalPhrase(animal) + ".";
   }
 
   function hintText(opt) {
@@ -623,7 +618,7 @@
 
   function introSentence(animal) {
     var opening = animal.article === "la" ? "Esta es " : "Este es ";
-    return opening + animalPhrase(animal) + ". " + soundSentence(animal);
+    return opening + animalPhrase(animal) + ".";
   }
 
   function renderFree() {
