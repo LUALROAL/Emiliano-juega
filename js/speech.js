@@ -21,12 +21,12 @@
     "es-CO", "es-MX", "es-US", "es-419", "es-ES", "es-AR", "es-CL", "es-PE", "es-VE"
   ];
 
-  /* Parámetros de la narración. Buscan sonar como una maestra de
-     preescolar: apenas más lento que lo normal y sin tono agudo, que es
-     lo que hace que una voz suene robótica o caricaturesca. */
+  /* Parámetros de la narración. Elegidos a oído: velocidad natural (1.00)
+     y un tono apenas más alegre que el normal (1.15), sin llegar al tono
+     agudo que hacía sonar la voz robótica o caricaturesca. */
   var VOICE_DEFAULTS = {
-    rate: 0.92,
-    pitch: 1.05
+    rate: 1,
+    pitch: 1.15
   };
 
   function supported() {

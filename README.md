@@ -463,7 +463,7 @@ La narración está en `js/speech.js` y usa `window.speechSynthesis`.
 - Idioma principal: español.
 - Orden de preferencia: `es-CO` → `es-MX` → `es-US` → `es-419` → `es-ES` → `es-AR` → `es-CL` → `es-PE` → `es-VE` → cualquier voz en español.
 - Dentro de cada idioma prefiere voces **locales** (funcionan sin internet).
-- Parámetros pensados para sonar como una maestra de preescolar: velocidad apenas más lenta que lo normal (`rate = 0.92`) y tono casi normal (`pitch = 1.05`), que es lo que evita el sonido robótico o caricaturesco. El volumen sale del ajuste «Volumen de la narración» (por defecto 1).
+- Parámetros elegidos a oído para que suene natural y cálida: velocidad normal (`rate = 1`) y un tono apenas más alegre que el normal (`pitch = 1.15`). El volumen sale del ajuste «Volumen de la narración» (por defecto 1).
 - Las voces se cargan de forma asíncrona (`voiceschanged`) y se reintenta la carga varias veces.
 - Cada instrucción cancela la anterior: no se acumulan voces.
 - El botón **Repetir** vuelve a decir la última instrucción y, en “El sonido”, vuelve a reproducir el mp3.
