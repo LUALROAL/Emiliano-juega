@@ -365,7 +365,7 @@
         ensureTarget(2);
         setTimer(function () {
           if (mode === "colors" && target) {
-            EJ.Mascot.say("Ahora buscamos la burbuja " + lower(target.fem) + ".", { hold: 2800 });
+            EJ.Mascot.say("Ahora, buscamos la burbuja " + lower(target.fem) + ".", { hold: 2800 });
           }
         }, 720);
       }, 1500);

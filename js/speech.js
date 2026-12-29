@@ -21,6 +21,14 @@
     "es-CO", "es-MX", "es-US", "es-419", "es-ES", "es-AR", "es-CL", "es-PE", "es-VE"
   ];
 
+  /* Parámetros de la narración. Buscan sonar como una maestra de
+     preescolar: apenas más lento que lo normal y sin tono agudo, que es
+     lo que hace que una voz suene robótica o caricaturesca. */
+  var VOICE_DEFAULTS = {
+    rate: 0.92,
+    pitch: 1.05
+  };
+
   function supported() {
     return !!synth && typeof window.SpeechSynthesisUtterance === "function";
   }
@@ -107,7 +115,7 @@
     if (s.disableSounds && !opts.force) return false;
     if (s.masterMuted && !opts.force) return false;
 
-    var volume = typeof s.voiceVolume === "number" ? s.voiceVolume : 0.9;
+    var volume = typeof s.voiceVolume === "number" ? s.voiceVolume : 1;
     if (opts.volume !== undefined) volume = Math.max(0, Math.min(1, opts.volume));
     if (volume <= 0.01 && !opts.force) {
       cancel();
@@ -118,8 +126,10 @@
 
     var utterance = new window.SpeechSynthesisUtterance(String(text));
     utterance.lang = (chosenVoice && chosenVoice.lang) || "es-CO";
-    utterance.rate = opts.rate !== undefined ? opts.rate : 0.86;
-    utterance.pitch = opts.pitch !== undefined ? opts.pitch : 1.22;
+    utterance.rate = opts.rate !== undefined ? opts.rate : VOICE_DEFAULTS.rate;
+    utterance.pitch = opts.pitch !== undefined ? opts.pitch : VOICE_DEFAULTS.pitch;
+    // El volumen sale del ajuste "Volumen de la narración" del panel, así
+    // el adulto lo puede bajar. El 1.0 es el valor por defecto.
     utterance.volume = volume;
     if (chosenVoice) utterance.voice = chosenVoice;
 

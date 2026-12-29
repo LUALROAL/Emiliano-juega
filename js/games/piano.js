@@ -282,7 +282,7 @@
         if (mode === "copy") {
           newTarget(true);
         } else {
-          EJ.Mascot.say("Ahora toca las teclas que quieras.");
+          EJ.Mascot.say("Ahora, toca las teclas que quieras.");
         }
       }
 
@@ -304,7 +304,7 @@
         if (mode === "copy") {
           newTarget(true);
         } else {
-          EJ.Mascot.say("Ahora hay " + COUNT_WORDS[keyCount] + " teclas.", { hold: 2000 });
+          EJ.Mascot.say("Ahora, hay " + COUNT_WORDS[keyCount] + " teclas.", { hold: 2000 });
         }
       }
 

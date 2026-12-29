@@ -14,7 +14,7 @@
     masterMuted: false,
     sfxEnabled: true,
     sfxVolume: 0.6,
-    voiceVolume: 0.9,
+    voiceVolume: 1,
     animationsEnabled: true,
     confettiEnabled: true,
 
@@ -39,7 +39,7 @@
 
     /* Versión del formato de ajustes. Sirve para migrar preferencias
        viejas una sola vez. Ver State.load(). */
-    settingsVersion: 2
+    settingsVersion: 3
   };
 
   var DEFAULT_PROGRESS = {
@@ -91,14 +91,21 @@
       var storedSettings = EJ.Storage.get(EJ.Storage.KEYS.settings, {});
       this.settings = mergeDeep(DEFAULT_SETTINGS, storedSettings || {});
 
-      // Migración de ajustes: las instalaciones anteriores a la versión 2
-      // guardaron autoRepeat apagado. Lo activamos una sola vez y marcamos
-      // la versión, así si el adulto lo apaga después no se vuelve a encender.
-      if (
-        storedSettings &&
-        storedSettings.settingsVersion !== DEFAULT_SETTINGS.settingsVersion
-      ) {
+      // Migraciones de ajustes, por versión. Cada una se aplica una sola vez
+      // y sube el número, así un ajuste que el adulto cambie después se respeta.
+      var versionAjustes = (storedSettings && Number(storedSettings.settingsVersion)) || 0;
+      if (storedSettings && versionAjustes < 2) {
+        // v1 guardaba la repetición automática apagada.
         this.settings.autoRepeat = true;
+      }
+      if (storedSettings && versionAjustes < 3) {
+        // v2 guardaba el volumen de la narración en 0.9.
+        this.settings.voiceVolume = 1;
+      }
+      if (storedSettings && versionAjustes < DEFAULT_SETTINGS.settingsVersion) {
+        // Sin esta línea el merge dejaba la versión vieja y la migración
+        // se reaplicaba en cada arranque, pisando lo que el adulto cambiara.
+        this.settings.settingsVersion = DEFAULT_SETTINGS.settingsVersion;
         this.saveSettings();
       }
 

@@ -430,7 +430,7 @@
         ensureTargetBalloon();
         setTimer(function () {
           if (mode === "colors" && target) {
-            EJ.Mascot.say("Ahora buscamos el globo " + lower(target.name) + ".", { hold: 2800 });
+            EJ.Mascot.say("Ahora, buscamos el globo " + lower(target.name) + ".", { hold: 2800 });
           }
         }, 720);
       }, 1500);
