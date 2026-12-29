@@ -35,12 +35,10 @@
 
   var MAX_BALLOONS = 5;
   var POP_MS = 320;
-  var COLOR_GOAL = 5;
 
   var mode = "free";
   var target = null;
   var pops = 0;
-  var colorCorrect = 0;
   /* El mp3 de "inflando globos" dura 3,3 s: si sonara en cada aparición
      sería un drone. Lo dejamos sonar como máximo cada 7 s. */
   var lastAppearSound = 0;
@@ -327,13 +325,19 @@
   }
 
   function chooseTarget(previousId) {
-    var present = presentColors();
-    var pool = present.filter(function (color) {
+    // Nunca repetimos el color anterior, aunque ya no quede ninguno de ese
+    // color en pantalla: antes, si quedaba uno solo, el pedido se repetía.
+    var distintos = COLORS.filter(function (color) {
       return color.id !== previousId;
     });
-    if (!pool.length) pool = present;
-    if (!pool.length) pool = COLORS;
-    target = Util.pick(pool) || COLORS[0];
+    if (!distintos.length) distintos = COLORS;
+
+    var present = presentColors().filter(function (color) {
+      return color.id !== previousId;
+    });
+    var pool = present.length ? present : distintos;
+
+    target = Util.pick(pool) || distintos[0];
     renderTargetChip();
     return target;
   }
@@ -403,16 +407,10 @@
     renderCount();
 
     var phrase;
-    var goalReached = false;
 
     if (mode === "colors" && target) {
       EJ.Rewards.addStar("balloons", { element: balloon.el });
       EJ.State.recordCorrect("balloons", "colors", balloon.color.id);
-      colorCorrect += 1;
-      if (colorCorrect >= COLOR_GOAL) {
-        colorCorrect = 0;
-        goalReached = true;
-      }
       phrase = "¡Muy bien! Es el globo " + lower(balloon.color.name) + ".";
     } else {
       if (pops % 5 === 0) EJ.Rewards.addStar("balloons", { element: balloon.el });
@@ -421,22 +419,21 @@
       phrase = mode === "count" ? countWord(pops) : "";
     }
 
-    if (goalReached) {
-      EJ.Audio.correct();
-      EJ.Rewards.addStar("balloons", { element: balloon.el });
-      EJ.Rewards.confetti(60);
-      EJ.Mascot.say("¡Cinco globos " + balloon.color.plural + "! ¡Bravo! ¡Muy bien!", {
-        hold: 4200,
-        mood: "happy"
-      });
+    if (phrase) EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
+
+    // Igual que en Burbujas: cada acierto cambia el color pedido.
+    // Antes el objetivo se quedaba cinco veces seguidas en Colores.
+    if (mode === "colors") {
       setTimer(function () {
         if (mode !== "colors") return;
         chooseTarget(balloon.color.id);
         ensureTargetBalloon();
-        setTimer(speakIntro, 700);
-      }, 1800);
-    } else {
-      if (phrase) EJ.Mascot.say(phrase, { hold: 2400, mood: "happy" });
+        setTimer(function () {
+          if (mode === "colors" && target) {
+            EJ.Mascot.say("Ahora buscamos el globo " + lower(target.name) + ".", { hold: 2800 });
+          }
+        }, 720);
+      }, 1500);
     }
 
     setTimer(function () {
@@ -492,7 +489,6 @@
     if (mode === next) return;
     mode = next;
     target = null;
-    colorCorrect = 0;
     // El contador vuelve a cero al cambiar de modo: antes seguía con los
     // globos de la actividad anterior.
     pops = 0;
@@ -556,8 +552,7 @@
       mode = "free";
       target = null;
       pops = 0;
-      colorCorrect = 0;
-      balloons = [];
+        balloons = [];
       timers = [];
       modeButtons = [];
       destroyed = false;

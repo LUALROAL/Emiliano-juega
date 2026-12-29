@@ -119,6 +119,7 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 **Globos**
 - Globos grandes que suben lentamente. Al tocarlos explotan con confeti.
 - Modos **Libre**, **Colores** y **Conteo**.
+- En **Colores**, cada acierto cambia el color pedido (igual que en Burbujas) y el nuevo color nunca es el mismo que el anterior.
 - **Sonido real**: al reventar suena `assets/sounds/Globos/estallando-globos.mp3` (hasta 4 superpuestos) y al aparecer un globo, cada 7 segundos como máximo, suena `inflando-globos.mp3`. Si falta un archivo, vuelve el estallido sintetizado.
 - **La voz** ya no imita el sonido. En **Libre** no habla al reventar. En **Colores** felicita el color. En **Conteo** dice sólo el número: “uno”, “dos”, “tres”…
 - El contador vuelve a **cero** al cambiar de modo.

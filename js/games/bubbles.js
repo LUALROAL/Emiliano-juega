@@ -257,13 +257,19 @@
   }
 
   function chooseTarget(previousId) {
-    var present = presentColors();
-    var pool = present.filter(function (color) {
+    // Nunca repetimos el color anterior, aunque ya no quede ninguno de ese
+    // color en pantalla: antes, si quedaba uno solo, el pedido se repetía.
+    var distintos = COLORS.filter(function (color) {
       return color.id !== previousId;
     });
-    if (!pool.length) pool = present;
-    if (!pool.length) pool = COLORS;
-    target = Util.pick(pool) || COLORS[0];
+    if (!distintos.length) distintos = COLORS;
+
+    var present = presentColors().filter(function (color) {
+      return color.id !== previousId;
+    });
+    var pool = present.length ? present : distintos;
+
+    target = Util.pick(pool) || distintos[0];
     renderTargetChip();
     return target;
   }
