@@ -65,7 +65,10 @@
     remove: remove,
     KEYS: {
       settings: "ej.settings.v1",
-      progress: "ej.progress.v1"
+      progress: "ej.progress.v1",
+      // Bandera de "ya preguntamos el nombre". Es explícita a propósito:
+      // no la inferimos de si hay ajustes guardados.
+      onboarded: "ej.onboarded.v1"
     }
   };
 })();

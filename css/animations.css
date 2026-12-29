@@ -112,11 +112,6 @@
   50% { transform: rotate(4deg); }
 }
 
-@keyframes ej-lock-progress {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
-
 @keyframes ej-rainbow-hue {
   0%, 100% { filter: hue-rotate(0deg); }
   50% { filter: hue-rotate(18deg); }

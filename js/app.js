@@ -140,88 +140,6 @@
     EJ.Router.openGame(id);
   }
 
-  /* ----------------------------------------------------------- Pulsación larga */
-
-  function bindAdultLock() {
-    var holdTimer = null;
-    var hintTimer = null;
-    var target = null;
-    var completed = false;
-
-    function clearHold() {
-      if (holdTimer) {
-        window.clearTimeout(holdTimer);
-        holdTimer = null;
-      }
-      if (hintTimer) {
-        window.clearTimeout(hintTimer);
-        hintTimer = null;
-      }
-      if (target) target.classList.remove("is-holding");
-      target = null;
-    }
-
-    function startHold(node) {
-      if (!node || holdTimer) return;
-      clearHold();
-      target = node;
-      completed = false;
-      node.classList.remove("is-holding");
-      void node.offsetWidth;
-      node.classList.add("is-holding");
-
-      if (EJ.Speech && EJ.Speech.isSpeaking()) EJ.Speech.stop();
-      hintTimer = window.setTimeout(function () {
-        EJ.Rewards.toast("Sigue presionando para abrir los ajustes…", 2000);
-      }, 1200);
-
-      holdTimer = window.setTimeout(function () {
-        completed = true;
-        clearHold();
-        EJ.Audio.chime();
-        EJ.Router.openSettings("general");
-      }, 3000);
-    }
-
-    document.addEventListener("pointerdown", function (event) {
-      var node = event.target.closest && event.target.closest('[data-action="settings"]');
-      if (!node) return;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-      startHold(node);
-    });
-
-    ["pointerup", "pointercancel"].forEach(function (type) {
-      document.addEventListener(type, function () {
-        if (!completed) clearHold();
-      });
-    });
-
-    document.addEventListener("pointerleave", function (event) {
-      if (!target || completed) return;
-      if (event.target === target || !target.contains(event.target)) clearHold();
-    }, true);
-
-    document.addEventListener("keydown", function (event) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      var node = event.target.closest && event.target.closest('[data-action="settings"]');
-      if (!node || holdTimer) return;
-      event.preventDefault();
-      startHold(node);
-    });
-
-    document.addEventListener("keyup", function (event) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      if (!completed) clearHold();
-    });
-
-    var settingsButtons = document.querySelectorAll('[data-action="settings"]');
-    settingsButtons.forEach(function (node) {
-      node.addEventListener("contextmenu", function (event) {
-        event.preventDefault();
-      });
-    });
-  }
-
   /* --------------------------------------------------------- Acciones globales */
 
   function bindActions() {
@@ -229,7 +147,7 @@
       var actionNode = event.target.closest && event.target.closest("[data-action]");
       if (actionNode) {
         var action = actionNode.dataset.action;
-        if (action === "settings") return; // solo por pulsación larga
+        if (action === "settings") return; // solo con el candado de tres toques
 
         if (action === "start") {
           EJ.Audio.select();
@@ -334,12 +252,13 @@
     EJ.Cursor.init();
     EJ.Rewards.init();
     EJ.Settings.init();
+    EJ.Onboarding.init();
     EJ.Router.init();
 
     renderMenu();
     refreshTexts();
     syncSoundButtons();
-    bindAdultLock();
+    EJ.AdultLock.bind();
     bindActions();
     EJ.Fullscreen.init();
 
@@ -355,13 +274,30 @@
 
     // Saludo inicial: la voz necesita una interacción previa en la mayoría
     // de los navegadores, así que la disparamos con el primer gesto.
-    var greeter = function () {
+    var greetNow = function () {
       document.removeEventListener("pointerdown", greeter);
       document.removeEventListener("keydown", greeter);
       window.setTimeout(firstGreeting, 220);
     };
+
+    // Si el diálogo del nombre está abierto, este gesto es del adulto
+    // escribiendo: no saludamos ni dejamos de escuchar. El saludo sale
+    // cuando el diálogo se cierra, ya con el nombre guardado.
+    var greeter = function () {
+      if (EJ.Onboarding && EJ.Onboarding.isVisible && EJ.Onboarding.isVisible()) return;
+      greetNow();
+    };
     document.addEventListener("pointerdown", greeter);
     document.addEventListener("keydown", greeter);
+
+    // Primera vez en este dispositivo: preguntamos el nombre antes de
+    // arrancar. Se pregunta una sola vez, se complete o no.
+    if (EJ.Onboarding.needed()) {
+      EJ.Onboarding.show(function () {
+        refreshTexts();
+        greetNow();
+      });
+    }
 
     // Si el niño vuelve a la pestaña, no dejar voces colgadas.
     window.addEventListener("pageshow", function () {

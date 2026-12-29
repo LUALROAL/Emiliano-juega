@@ -139,7 +139,9 @@ Dentro de cada juego, el elefante acompaña con una burbuja de texto y voz.
 
 ## 3. Panel de configuración para adultos
 
-Se abre **manteniendo presionado el engranaje durante 3 segundos** (también con Enter o Espacio sobre el engranaje, sin soltar). No se abre con un clic normal, para que el niño no entre por accidente.
+Se abre **tocando el engranaje 3 veces seguidas**: entre toque y toque hay que esperar menos de un segundo. Al segundo toque aparece el aviso "Un toque más para abrir los ajustes…", así el adulto descubre el gesto sin adivinar. También se abre con **Enter o Espacio** sobre el engranaje enfocado (accesibilidad para adultos). No se abre con un toque suelto, para que el niño no entre por accidente.
+
+**El nombre, la primera vez.** La primera vez que se abre la app en un dispositivo, antes de saludar, pregunta cómo se llama el niño o la niña. El nombre se guarda en ese dispositivo (en el perfil activo) y **no se vuelve a preguntar**: si el adulto toca "Ahora no", queda el nombre por defecto y listo. Después se puede cambiar desde **General → Nombre del niño o la niña**, o con el perfil.
 
 Adentro hay cinco pestañas:
 
@@ -460,6 +462,7 @@ localStorage.removeItem("ej.settings.v1");
 localStorage.removeItem("ej.profiles.v1");
 localStorage.removeItem("ej.progress.v2");
 localStorage.removeItem("ej.progress.v1"); // respaldo viejo, ya no se usa
+localStorage.removeItem("ej.onboarded.v1"); // la próxima vez vuelve a preguntar el nombre
 location.reload();
 ```
 
@@ -496,6 +499,8 @@ Juegos/
     ├── assets.js          Fotos y sonidos reales, con respaldo al SVG
     ├── settings.js        Panel de adultos
     ├── router.js          Navegación y ciclo de vida de los juegos
+    ├── adult-lock.js      Candado de adultos: tres toques en el engranaje
+    ├── onboarding.js      Pregunta el nombre la primera vez
     ├── app.js             Arranque, menú y controles globales
     └── games/
         ├── colors.js      Colores
@@ -530,13 +535,14 @@ se pueden agregar de a uno sin romper nada.
 
 ### Esquema de datos
 
-Todo vive en `localStorage`, en tres claves con nombre versionado:
+Todo vive en `localStorage`, en cuatro claves con nombre versionado:
 
 | Clave | Contenido |
 | --- | --- |
 | `ej.profiles.v1` | `{ version: 1, activeId: "p_…", items: [{ id, name, avatar, createdAt }] }` |
 | `ej.progress.v2` | `{ "p_…": { totalStars, correctAnswers, … } }`, un progreso por perfil |
 | `ej.settings.v1` | Ajustes del dispositivo: sonido, cursor, dificultad, accesibilidad |
+| `ej.onboarded.v1` | `true` cuando ya se preguntó el nombre. Es una bandera explícita: no se infiere de si hay ajustes guardados |
 
 - `avatar` ya está en el esquema (por ahora siempre `null`); el día que haya selector de avatar no hay que migrar nada.
 - `ej.progress.v1` era el formato viejo (un único objeto de progreso). Ahora **sólo se lee**, para migrar: en el primer arranque se copia al perfil activo dentro de `ej.progress.v2` y nunca más se escribe. Queda ahí como respaldo.
@@ -572,7 +578,7 @@ Todo vive en `localStorage`, en tres claves con nombre versionado:
 - Se respetan `prefers-reduced-motion` y los ajustes de accesibilidad del panel.
 - Todos los botones son `<button>` con `aria-label`; se puede navegar con Tab, Enter y Espacio.
 - El texto de los juegos no se puede seleccionar por accidente.
-- El panel de adultos está protegido por pulsación prolongada de 3 segundos.
+- El panel de adultos está protegido por triple toque.
 
 ---
 

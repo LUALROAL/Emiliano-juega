@@ -85,7 +85,7 @@
         <button type="button" id="btnFullscreenWelcome" class="ej-icon-btn" data-action="fullscreen" aria-label="Pantalla completa">
           <svg class="ej-ico" aria-hidden="true"><use href="#i-expand"></use></svg>
         </button>
-        <button type="button" id="btnSettings" class="ej-icon-btn ej-icon-btn--lock" data-action="settings" aria-label="Configuración para adultos. Mantén presionado tres segundos.">
+        <button type="button" id="btnSettings" class="ej-icon-btn ej-icon-btn--lock" data-action="settings" aria-label="Configuración para adultos. Toca tres veces para abrir.">
           <svg class="ej-ico" aria-hidden="true"><use href="#i-gear"></use></svg>
           <span class="ej-lock-ring" aria-hidden="true"></span>
         </button>
@@ -112,7 +112,7 @@
     </div>
 
     <footer class="ej-footer">
-      <p class="ej-adult-hint">Para adultos: mantén presionado el engranaje <strong>3 segundos</strong> para abrir los ajustes.</p>
+      <p class="ej-adult-hint">Para adultos: toca el engranaje <strong>3 veces</strong> para abrir los ajustes.</p>
     </footer>
   </section>
 
@@ -135,7 +135,7 @@
         <button type="button" class="ej-icon-btn" data-action="fullscreen" aria-label="Pantalla completa">
           <svg class="ej-ico" aria-hidden="true"><use href="#i-expand"></use></svg>
         </button>
-        <button type="button" class="ej-icon-btn ej-icon-btn--lock" data-action="settings" aria-label="Configuración para adultos. Mantén presionado tres segundos.">
+        <button type="button" class="ej-icon-btn ej-icon-btn--lock" data-action="settings" aria-label="Configuración para adultos. Toca tres veces para abrir.">
           <svg class="ej-ico" aria-hidden="true"><use href="#i-gear"></use></svg>
           <span class="ej-lock-ring" aria-hidden="true"></span>
         </button>
@@ -216,6 +216,22 @@
     </div>
   </div>
 
+  <div id="onboarding" class="ej-onboarding" aria-hidden="true">
+    <div class="ej-onboarding-card" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <h2 id="onboardingTitle" class="ej-onboarding-title">¿Cómo se llama el niño o la niña?</h2>
+      <p class="ej-onboarding-sub">Aparece en el saludo y en el menú. Se guarda sólo en este dispositivo.</p>
+      <form id="onboardingForm" class="ej-onboarding-form">
+        <label class="ej-onboarding-label" for="onboardingName">Nombre</label>
+        <input id="onboardingName" class="ej-onboarding-input" type="text" maxlength="24"
+               autocomplete="off" autocapitalize="words" placeholder="Escribe su nombre" />
+        <div class="ej-onboarding-actions">
+          <button type="submit" class="ej-btn ej-btn--start">Empezar</button>
+          <button type="button" class="ej-mini-btn" data-action="onboarding-skip">Ahora no</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="ej-toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -252,6 +268,8 @@
 <!-- ============ Interfaz ============ -->
 <script src="js/settings.js" defer></script>
 <script src="js/router.js" defer></script>
+<script src="js/adult-lock.js" defer></script>
+<script src="js/onboarding.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -488,6 +488,20 @@
   .ej-game-card__desc {
     display: none;
   }
+
+  /* En horizontal el diálogo del nombre tiene que entrar sin scroll. */
+  .ej-onboarding-card {
+    padding: 14px 18px;
+    gap: 6px;
+  }
+
+  .ej-onboarding-sub {
+    display: none;
+  }
+
+  .ej-onboarding-input {
+    min-height: 54px;
+  }
 }
 
 /* ---------------------------------------------- Ventanas muy amplias (1920+) */

@@ -672,7 +672,7 @@
         make(
           "p",
           "ej-note",
-          "Todos los botones tienen nombres accesibles. Con Tab se recorre la interfaz y con Enter o Espacio se activa el elemento enfocado. La configuración se abre manteniendo presionado el engranaje durante 3 segundos."
+          "Todos los botones tienen nombres accesibles. Con Tab se recorre la interfaz y con Enter o Espacio se activa el elemento enfocado. La configuración se abre tocando el engranaje tres veces."
         )
       ])
     ];
